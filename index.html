@@ -2684,6 +2684,25 @@ footer .atyaf-footer-social .atyaf-footer-social-link:focus-visible{outline:2px 
 #productModal .atyaf-product-back:focus-visible{outline:2px solid #b48c36;outline-offset:3px}
 @media(prefers-reduced-motion:reduce){#productModal .atyaf-product-back{transition:none}}
 </style>
+
+<style id="atyaf-v201-announcement-direction">
+/* Anchor at the physical left edge, independent of Arabic RTL layout. */
+html body #topbar.topbar{position:relative!important;overflow:hidden!important;}
+html body #topbar.topbar>span{
+ position:absolute!important;left:0!important;right:auto!important;
+ width:max-content!important;max-width:none!important;min-width:max-content!important;
+ margin:0!important;overflow:visible!important;direction:rtl;unicode-bidi:isolate;
+ animation:atyafV201Announcement 17s linear infinite!important;
+ will-change:transform;
+}
+@keyframes atyafV201Announcement{
+ from{transform:translateX(-100%)}
+ to{transform:translateX(100vw)}
+}
+@media(prefers-reduced-motion:reduce){
+ html body #topbar.topbar>span{position:static!important;animation:none!important;transform:none!important;min-width:0!important;max-width:100%!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;will-change:auto;}
+}
+</style>
 </head>
 <body>
   <!-- Animates only the opening; it does not modify the header, cards, navigation or Supabase logic. -->
@@ -9161,3 +9180,4 @@ sync();
 </script>
 </body>
 </html>
+

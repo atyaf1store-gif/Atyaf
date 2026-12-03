@@ -9178,6 +9178,19 @@ new MutationObserver(records=>{if(records.some(r=>Array.from(r.addedNodes).some(
 sync();
 })();
 </script>
+
+<style id="atyaf-v153-scent-arch">
+/* Storefront scent tiles only: portrait arch, image and overlaid caption. */
+html body main#store #atyafScentTiles{display:flex!important;flex-wrap:nowrap!important;direction:rtl!important;gap:10px!important;align-items:stretch!important;overflow-x:auto!important;overflow-y:hidden!important;scroll-snap-type:x proximity!important;scrollbar-width:none!important;padding:2px 0 6px!important;}
+html body main#store #atyafScentTiles::-webkit-scrollbar{display:none!important}
+html body main#store #atyafScentTiles > .atyaf-scent-tile{position:relative!important;isolation:isolate;display:block!important;flex:0 0 clamp(110px,24vw,170px)!important;width:clamp(110px,24vw,170px)!important;min-width:0!important;max-width:none!important;aspect-ratio: 0.76!important;height:auto!important;padding:0!important;margin:0!important;overflow:hidden!important;border:1px solid var(--sc-border-color,#dedbd5)!important;border-radius:50% 50% 0 0 / 38% 38% 0 0!important;background:var(--sc-bg,#fff)!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;scroll-snap-align:start!important;}
+html body main#store #atyafScentTiles .atyaf-scent-art{position:absolute!important;inset:0!important;width:100%!important;max-width:none!important;height:100%!important;aspect-ratio:auto!important;border:0!important;border-radius:0!important;background:transparent!important;display:grid!important;place-items:center!important;overflow:hidden!important;}
+html body main#store #atyafScentTiles .atyaf-scent-art img{width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;object-fit:cover!important;object-position:center!important;border-radius:0!important;display:block!important;}
+html body main#store #atyafScentTiles > .atyaf-scent-tile::after{content:"";position:absolute;inset:45% 0 0;background:linear-gradient(transparent,rgba(0,0,0,.65));z-index:1;pointer-events:none;}
+html body main#store #atyafScentTiles .atyaf-scent-tile strong{position:absolute!important;z-index:2;inset:auto 4px 8px!important;display:block!important;color:#fff!important;font-size:var(--sc-font,13px)!important;font-weight:700!important;line-height:1.4!important;text-align:center!important;text-shadow:0 1px 3px #0008;white-space:normal!important;pointer-events:none;}
+html body main#store #atyafScentTiles > .atyaf-scent-tile:focus-visible{outline:2px solid #b47a4f;outline-offset:-3px;}
+@media(max-width:767px){html body main#store #atyafScentTiles > .atyaf-scent-tile{flex-basis:calc((100% - 25px)/3.55)!important;width:calc((100% - 25px)/3.55)!important;}}
+</style>
 </body>
 </html>
 

@@ -2703,6 +2703,15 @@ html body #topbar.topbar>span{
  html body #topbar.topbar>span{position:static!important;animation:none!important;transform:none!important;min-width:0!important;max-width:100%!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;will-change:auto;}
 }
 </style>
+
+<style id="atyaf-reference-global-type">
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap');
+:root{--atyaf-reference-font:'IBM Plex Sans Arabic',Tahoma,Arial,sans-serif;--font:var(--atyaf-reference-font)!important;--atyaf-global-font:var(--atyaf-reference-font)!important;}
+@layer atyafReferenceTypography {
+html body,html body *:not(:is(svg,svg *,i.fa,i.fas,i.far,i.fab,.fa,.fas,.far,.fab,.fal,.fad,.material-icons,.material-symbols-outlined,.material-symbols-rounded,[data-icon-font],[class*="iconfont"],[class*="fa-"])) {font-family:var(--atyaf-reference-font)!important;}
+}
+</style>
+
 </head>
 <body>
   <!-- Animates only the opening; it does not modify the header, cards, navigation or Supabase logic. -->
@@ -7547,7 +7556,7 @@ function normalize(raw){
 }
 function apply(raw){
  const v=normalize(raw),signature=JSON.stringify(v);if(signature===last)return;last=signature;
- const family=key=>FONTS[v[key]==='inherit'?v.general:v[key]];
+ const family=key=>FONTS['IBM Plex Sans Arabic'];
  // A global choice applies to every textual element, including dynamically rendered UI,
  // overlays, footer, navigation, form controls, and inline-styled text.
  // Explicit section overrides remain available from the admin panel.
@@ -7569,7 +7578,7 @@ function apply(raw){
  let style=document.getElementById('atyaf-fonts-runtime');
  if(!style){style=document.createElement('style');style.id='atyaf-fonts-runtime';document.head.append(style)}
  style.textContent=css;
- const needed=new Set(Object.values(v).filter(name=>Object.hasOwn(FONTS,name)&&name!=='Tahoma'&&!LOCAL.has(name)));
+ const needed=new Set(['IBM Plex Sans Arabic']);
  let link=document.getElementById('atyaf-fonts-google-css');
  if(!needed.size){link?.remove();return}
  const names=[...needed].map(name=>'family='+encodeURIComponent(name).replace(/%20/g,'+')+':wght@400;500;700').join('&');

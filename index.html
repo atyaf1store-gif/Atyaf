@@ -2927,7 +2927,7 @@ html body #topbar.topbar>span{
       if(row.is_new===true)tags.push('new');
       return {
         id:row.id??index+1,name:row.name||row.title||'منتج',brand:row.brand||row.brand_name||'أطياف',
-        price,old:compare>price?compare:0,tags,label:row.badge||row.label||(row.is_new?'جديد':row.is_best_seller?'الأكثر مبيعًا':'مميز'),
+        price,old:compare>price?compare:0,tags,label:row.badge||row.label||(row.is_new?'جديد':row.is_best_seller?'الأكثر مبيعًا':row.is_featured?'مميز':''),
         stock:row.stock_quantity==null?null:Math.max(0,Math.floor(Number(row.stock_quantity)||0)),tone:'#8c542e',desc:row.description||row.short_description||'',image:atyafProductImage(row),images:atyafDetailImages(row),raw:row
       };
     }
@@ -2941,7 +2941,7 @@ html body #topbar.topbar>span{
       try{
         const [pr,general]=await Promise.all([atyafDb.from('products').select('*').order('sort_order',{ascending:true}).order('created_at',{ascending:false}),atyafGetSetting('general')]);
         if(pr.error)throw pr.error;
-        if(Array.isArray(pr.data)&&pr.data.length)products=pr.data.filter(x=>x&&x.is_active!==false&&x.active!==false).map(mapSupabaseProduct);
+        if(Array.isArray(pr.data))products=pr.data.filter(x=>x&&x.is_active!==false&&x.active!==false).map(mapSupabaseProduct);
         atyafGeneralSettings=general||{};
         document.dispatchEvent(new Event("atyaf:contact-updated"));
         renderProducts();
@@ -5450,7 +5450,7 @@ main#store > section.benefits[aria-hidden="true"]{display:none!important}
  function old(p){const n=Number(p?.old);return Number.isFinite(n)?n:0}
  function tags(p){return Array.isArray(p?.tags)?p.tags.map(norm):[]}
  function favIds(){try{return new Set(JSON.parse(localStorage.getItem('atyaaf-favs')||'[]').map(String))}catch(_){return new Set()}}
- function recognizedTrending(p){return tags(p).some(t=>['trending','popular','best','bestseller'].includes(t))||/الأكثر مبيع|رائج|best.?sell/i.test(String(p.label||''))}
+ function recognizedTrending(p){return window.atyafIsCuratedProduct?.(p,'best')===true}
  const names={all:'جميع منتجات الماركة',sale:'العروض الحصرية',trending:'الأكثر رواجًا',favorites:'المفضلة',scents:'استكشف الروائح'};
  function buildBrands(){
    const name=title.textContent.trim(),items=[...new Set(products().map(p=>String(p.brand||'').trim()).filter(Boolean))];
@@ -5709,30 +5709,30 @@ body.atyaf-single-brand-view #atyafFeaturedHome,body.atyaf-scent-only #atyafFeat
  const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const keys=['best','new','featured','sale'];
  const labels={best:'الأكثر مبيعًا',new:'وصل حديثًا',featured:'منتجات مميزة',sale:'العروض الحصرية'};
- const defaults={best:{enabled:true,ids:[]},new:{enabled:true,ids:[]},featured:{enabled:true,ids:[]},sale:{enabled:true,ids:[]}};
+ const defaults={best:{enabled:true},new:{enabled:true},featured:{enabled:true},sale:{enabled:true}};
  let settings=defaults,active='',lastPosition=0,refreshing=false;
  const pId=p=>String(p?.id??'');
  const all=()=>Array.isArray(window.ATYAAF_LIVE_PRODUCTS)?window.ATYAAF_LIVE_PRODUCTS:[];
  const truth=v=>v===true||v===1||v==='true';
  const selected=(p,key)=>{
    const entry=settings[key]||{};
-   const forced=Array.isArray(entry.ids)&&entry.ids.map(String).includes(pId(p));
-   if(forced)return true;
-   const raw=p.raw||{};
-   const label=String(p.label||raw.badge||'').toLowerCase();
+   if(entry.enabled===false)return false;
    if(key==='sale')return Number(p.old)>Number(p.price)&&Number(p.price)>=0;
-   if(key==='best')return truth(raw.is_best_seller)||truth(raw.best_seller)||/الأكثر مبيع|رائج|best.?sell/.test(label);
-   if(key==='new')return truth(raw.is_new)||(Array.isArray(p.tags)&&p.tags.includes('new'))||/جديد|وصل حديث/.test(label);
-   return truth(raw.is_featured)||truth(raw.featured)||/مميز|مختار/.test(label);
+   if(Array.isArray(entry.ids))return entry.ids.map(String).includes(pId(p));
+   const raw=p.raw||{};
+   if(key==='best')return truth(raw.is_best_seller)||truth(raw.best_seller);
+   if(key==='new')return truth(raw.is_new);
+   return truth(raw.is_featured)||truth(raw.featured);
  };
+ window.atyafIsCuratedProduct=selected;
  function sync(){
-   const products=all();if(!products.length)return;
+   const products=all();
    const existing=new Map([...brandHost.querySelectorAll('.atyaf-reference-card[data-product-id]')].map(x=>[x.dataset.productId,x]));
    const previously=active;
    root.innerHTML='<div class="atyaf-featured-fullbar container"><strong id="atyafCuratedFullTitle"></strong><button type="button" data-curated-back>← العودة للمتجر</button></div>'+
       keys.map(key=>{
         const config=settings[key]||{};if(config.enabled===false||(key==='sale'&&previously!=='sale'))return '';
-        const matches=products.filter(p=>selected(p,key));if(!matches.length){return previously===key?'<section class="section container atyaf-featured-section" data-curated-section="'+key+'" data-full-active="true"><div class="section-head"><h2>'+labels[key]+'</h2></div><p class="notice">لا توجد منتجات في هذا القسم حاليًا.</p></section>':'';}
+        const matches=products.filter(p=>selected(p,key)); const order=Array.isArray(config.ids)?config.ids.map(String):[]; matches.sort((a,b)=>{const rank=p=>{const i=order.indexOf(pId(p));return i<0?Infinity:i};return rank(a)===rank(b)?0:rank(a)-rank(b)});if(!matches.length){return previously===key?'<section class="section container atyaf-featured-section" data-curated-section="'+key+'" data-full-active="true"><div class="section-head"><h2>'+labels[key]+'</h2></div><p class="notice">لا توجد منتجات في هذا القسم حاليًا.</p></section>':'';}
         const rows=previously===key?matches:matches.slice(0,4);
         const cards=rows.map(p=>existing.get(pId(p))?.outerHTML||'').join('');
         return '<section class="section container atyaf-featured-section" data-curated-section="'+key+'" '+(previously===key?'data-full-active="true"':'')+'><div class="section-head"><h2>'+labels[key]+'</h2><button class="atyaf-featured-all" type="button" data-curated-open="'+key+'">عرض الكل ←</button></div><div class="atyaf-featured-grid">'+cards+'</div></section>';
@@ -5757,6 +5757,7 @@ body.atyaf-single-brand-view #atyafFeaturedHome,body.atyaf-scent-only #atyafFeat
  }catch(e){console.warn('ATYAF homepage sections:',e);sync()}finally{refreshing=false}}
  let attempts=0;const timer=setInterval(()=>{if(window.atyafDb){clearInterval(timer);load()}else if(++attempts>60)clearInterval(timer)},150);
  window.addEventListener('focus',load);
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)load()});
  window.atyafOpenCuratedSection=enter;window.atyafCloseCuratedSection=exit;
 })();
 </script>

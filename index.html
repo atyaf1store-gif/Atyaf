@@ -3520,6 +3520,7 @@ function openCart(){renderCart();document.getElementById('cartDrawer').classList
       main.src=imgs[index].dataset.src;
       main.alt=imgs[index].dataset.alt||'';
       main.dataset.index=String(index);
+      document.querySelectorAll('#atyafProductPreviews button').forEach((b,i)=>{b.classList.toggle('selected',i===index);b.setAttribute('aria-pressed',String(i===index));});
       const counter=document.getElementById('styafV47Counter');if(counter)counter.textContent=(index+1)+'/'+imgs.length;
     }
     function styafGalleryStep(delta){const main=document.getElementById('styafGalleryMain');styafGalleryPick(Number(main?.dataset.index||0)+delta)}
@@ -3567,6 +3568,7 @@ function openCart(){renderCart();document.getElementById('cartDrawer').classList
               <button type="button" class="atyaf-product-back" aria-label="رجوع" title="رجوع" onclick="closeProductDetails()"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg></button>
               ${uniquePhotos.length>1?`<div class="styaf-gallery-thumbs styaf-v47-dots" id="styafGalleryThumbs">${dots}</div><span class="styaf-v47-counter" id="styafV47Counter" dir="ltr">1/${uniquePhotos.length}</span>`:''}
             </div>
+            ${uniquePhotos.length>1?`<div id="atyafProductPreviews" class="styaf-gallery-thumbs" dir="rtl" aria-label="صور المنتج الإضافية">${thumbs}</div>`:''}
           </div>
           <div class="styaf-detail-info">
             ${brand?`<div class="atyaf-detail-brand">${esc(brand)}</div>`:''}
@@ -3585,6 +3587,14 @@ function openCart(){renderCart();document.getElementById('cartDrawer').classList
         <div class="styaf-v47-cta" role="group" aria-label="إجراءات المنتج"><button type="button" id="styafDetailFav" class="styaf-v47-heart" aria-label="المفضلة" aria-pressed="${liked}" onclick='styafDetailFavorite(${safeId})'><svg class="styaf-v51-heart-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 4.9a5.4 5.4 0 0 0-7.6 0L12 6.1l-1.2-1.2a5.4 5.4 0 0 0-7.6 7.6L12 21l8.8-8.5a5.4 5.4 0 0 0 0-7.6Z"/></svg></button><span class="styaf-v47-cta-price"><small>السعر</small><b dir="rtl" lang="ar">${currentPrice}</b></span><button type="button" class="btn btn-primary styaf-detail-buy" ${soldOut?'disabled aria-disabled="true"':''} onclick='styafDetailAdd(${safeId})'>${soldOut?'نفدت الكمية':'أضف للسلة'}</button><button type="button" class="styaf-v47-whatsapp" onclick="${whatsappClick}" aria-label="الاستفسار عبر واتساب"><svg class="styaf-v51-wa-svg" viewBox="0 0 32 32" role="img" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><path d="M16 3.2a12.7 12.7 0 0 0-10.8 19.4L3.4 29l6.6-1.7A12.8 12.8 0 1 0 16 3.2Z" fill="none" stroke="#fff" stroke-width="2.25" stroke-linejoin="round"/><path d="M11.2 9.8c-.5 0-1.3.4-1.8 1.1-.6.8-1 1.9-.7 3.1.6 2.8 4.1 6.7 7.7 8.2 2.2 1 4.6.8 5.9-.9.3-.4.5-.9.4-1.3-.1-.3-2.5-1.4-2.9-1.4s-.7.6-1.2 1.1c-.4.4-.7.6-1.2.4-2.5-1-4.5-3-5.6-5.4-.2-.4.2-.8.6-1.3.3-.4.5-.7.3-1.1l-1.2-2.4c-.1-.2-.2-.3-.3-.3Z" fill="#fff"/></svg></button></div>
         <nav class="styaf-v47-bottom-nav" aria-label="التنقل في المتجر" dir="rtl"><button type="button" onclick="closeProductDetails();window.scrollTo({top:0,behavior:'smooth'})" aria-label="تسوق"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg></span><small>تسوق</small></button><button type="button" onclick="closeProductDetails();document.querySelector('#atyafMobileBottomNav [data-atyaf-tab=brands]')?.click()" aria-label="الفئات"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx=".6"/><rect x="14" y="3" width="7" height="7" rx=".6"/><rect x="3" y="14" width="7" height="7" rx=".6"/><rect x="14" y="14" width="7" height="7" rx=".6"/></svg></span><small>الفئات</small></button><button type="button" onclick="closeProductDetails();document.querySelector('#nav [data-atyaf-main-tab=best]')?.click()" aria-label="رائج"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 17 7-7 4 4 7-8"/><path d="M16 6h5v5"/></svg></span><small>رائج</small></button><button type="button" onclick="closeProductDetails();openCart()" aria-label="السلة"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="20" r="1"/><circle cx="19" cy="20" r="1"/><path d="M2 3h2l3 13h13l2-9H5"/></svg></span><small>السلة</small></button><button type="button" onclick="closeProductDetails();document.querySelector('#atyafMobileBottomNav [data-atyaf-tab=account]')?.click()" aria-label="حسابي"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M4 22v-2a8 8 0 0 1 16 0v2"/></svg></span><small>حسابي</small></button></nav>
       </main>`;
+      const photo=body.querySelector('.styaf-detail-photo');
+      if(photo && uniquePhotos.length>1){
+        let start=null;
+        photo.addEventListener('pointerdown',e=>{if(!e.isPrimary||e.button!==0||e.target.closest('button'))return;start={x:e.clientX,y:e.clientY,id:e.pointerId};photo.setPointerCapture(e.pointerId);});
+        photo.addEventListener('pointercancel',()=>{start=null;});
+        photo.addEventListener('pointerup',e=>{if(!start||start.id!==e.pointerId)return;const dx=e.clientX-start.x,dy=e.clientY-start.y;start=null;if(Math.abs(dx)>35&&Math.abs(dx)>Math.abs(dy)*1.3){styafGalleryStep(dx>0?1:-1);const img=document.getElementById('styafGalleryMain');if(img&&img.animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches)img.animate([{opacity:.45,transform:`translateX(${dx>0?-18:18}px)`},{opacity:1,transform:'translateX(0)'}],{duration:220,easing:'ease-out'});}});
+        photo.addEventListener('dragstart',e=>e.preventDefault());
+      }
       const modal=document.getElementById('productModal');modal.classList.add('styaf-detail-mode','open');modal.scrollTop=0;document.body.style.overflow='hidden';
       styafSyncDetailCartButton();
       // Card body opens the recommendation; interactive buttons retain their
@@ -9291,6 +9301,17 @@ html body main#store>section.container.benefits[aria-hidden="false"]>.benefit>b{
 html body main#store>section.container.benefits[aria-hidden="false"]>.benefit>span,html body main#store>section.container.benefits[aria-hidden="false"]>.benefit>a.atyaf-ref-policy-link{font-size:11px!important;line-height:1.4!important;color:#666!important;justify-self:stretch!important;}
 html body main#store>section.container.benefits[aria-hidden="false"]>.benefit>i{color:#333!important;}
 }
+</style>
+<style>
+html body #productModal.styaf-detail-mode .styaf-detail-photo{touch-action:pan-y pinch-zoom!important;user-select:none;-webkit-user-select:none;}
+html body #productModal.styaf-detail-mode #styafGalleryMain{-webkit-user-drag:none;}
+html body #productModal.styaf-detail-mode #atyafProductPreviews{display:flex!important;direction:rtl!important;justify-content:flex-start!important;gap:8px!important;padding:10px 14px 8px!important;overflow-x:auto!important;scrollbar-width:none;}
+html body #productModal.styaf-detail-mode #atyafProductPreviews button{flex:0 0 52px!important;width:52px!important;height:58px!important;padding:3px!important;border:1px solid #dedede!important;border-radius:2px!important;background:#fff!important;}
+html body #productModal.styaf-detail-mode #atyafProductPreviews button.selected{border:1.5px solid #242424!important;}
+html body #productModal.styaf-detail-mode #atyafProductPreviews img{display:block;width:100%;height:100%;object-fit:contain;}
+html body #productModal.styaf-detail-mode #styafGalleryThumbs{direction:rtl!important;background:rgba(30,30,30,.75)!important;gap:9px!important;}
+html body #productModal.styaf-detail-mode #styafGalleryThumbs .styaf-v47-dot.selected{flex:0 0 23px!important;width:23px!important;min-width:23px!important;max-width:23px!important;border-radius:999px!important;transform:none!important;}
+html body #productModal.styaf-detail-mode #styafV47Counter{background:rgba(25,25,25,.8)!important;color:white!important;}
 </style>
 </body>
 </html>

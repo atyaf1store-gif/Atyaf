@@ -9121,3 +9121,157 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&root.classList.cont
 #atyafSearchPage::backdrop{background:#fff}#atyafSearchPage:not([open]){display:none!important}
 #atyafSearchPage .sp-head{position:sticky;top:0;background:#fff;z-index:2;padding:env(safe-area-inset-top,0px) 16px 12px;border-bottom:1px solid #eee}
 #atyafSearchPage .sp-title{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;text-align:center;font-size:17px;font-weight:700;height:54px}
+#atyafSearchPage button{font-family:"Tajawal", Arial, sans-serif;cursor:pointer}#atyafSearchPage .sp-icon{background:transparent;color:#302720;display:grid;place-items:center;width:44px;height:44px;padding:0}#atyafSearchPage svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+#atyafSearchPage .sp-field{display:flex;align-items:center;border:1px solid #ddd6cc;border-radius:9px;background:#fafafa;padding:0 8px;gap:5px;color:#9a7842}#atyafSearchPage input{flex:1;min-width:0;border:0;background:transparent;outline:none;font:inherit;font-size:16px;height:44px;color:#302720}#atyafSearchPage .sp-filters{display:flex;gap:7px;overflow:auto;padding-top:12px;scrollbar-width:none}#atyafSearchPage .sp-filter{white-space:nowrap;border:1px solid #e5ded5;background:white;border-radius:20px;padding:6px 13px;font-size:12px;color:#66594a}#atyafSearchPage .sp-filter[aria-pressed=true]{background:#302720;color:white;border-color:#302720}
+#atyafSearchPage .sp-body{max-width:1100px;margin:auto;padding:12px 12px calc(24px + env(safe-area-inset-bottom,0px))}#atyafSearchPage .sp-status{font-size:12px;color:#777;margin:0 4px 12px}#atyafSearchPage .sp-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}#atyafSearchPage .sp-card{position:relative;border:1px solid #eee;border-radius:9px;overflow:hidden;background:white;min-width:0}#atyafSearchPage .sp-photo{display:grid;place-items:center;width:100%;aspect-ratio:1/1.05;background:#faf9f7;border:0;padding:12px}#atyafSearchPage .sp-photo img{width:100%;height:100%;object-fit:contain}#atyafSearchPage .sp-info{padding:10px 9px 48px}#atyafSearchPage .sp-name{display:block;text-align:right;background:none;color:inherit;padding:0;font-size:13px;line-height:1.6}#atyafSearchPage .sp-brand{font-size:11px;color:#888}#atyafSearchPage .sp-price{font-size:13px;color:#302720;font-weight:bold}#atyafSearchPage del{font-size:11px;color:#999;margin-inline-start:5px}#atyafSearchPage .sp-fav,#atyafSearchPage .sp-bag{position:absolute;border:1px solid #eee;border-radius:50%;width:36px;height:36px;background:white;display:grid;place-items:center;color:#b48b40;padding:0}#atyafSearchPage .sp-fav{top:8px;left:8px}#atyafSearchPage .sp-fav[aria-pressed=true]{color:#c74459}#atyafSearchPage .sp-fav[aria-pressed=true] svg{fill:currentColor}#atyafSearchPage .sp-bag{bottom:8px;left:8px;background:#302720;color:#fff}#atyafSearchPage .sp-bag:disabled{opacity:.4}#atyafSearchPage .sp-badge{position:absolute;top:9px;right:8px;background:#b48b40;color:white;border-radius:4px;padding:2px 6px;font-size:10px;pointer-events:none}#atyafSearchPage .sp-empty{text-align:center;padding:65px 12px;color:#888;font-size:14px} @media(min-width:700px){#atyafSearchPage .sp-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}@media(prefers-reduced-motion:no-preference){#atyafSearchPage[open]{animation:spEnter .18s ease-out}@keyframes spEnter{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}}
+</style>
+<dialog id="atyafSearchPage" aria-labelledby="spTitle"><div class="sp-head"><div class="sp-title"><button class="sp-icon" id="spBack" type="button" aria-label="رجوع"><svg viewBox="0 0 24 24"><path d="m10 5 7 7-7 7M17 12H3"/></svg></button><span id="spTitle">البحث</span><span></span></div><form class="sp-field" id="spForm"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><input id="spQuery" type="search" placeholder="ابحث عن منتج أو ماركة" aria-label="البحث عن منتج" autocomplete="off" enterkeyhint="search"><button class="sp-icon" type="button" id="spClear" aria-label="مسح البحث">×</button></form><div class="sp-filters" id="spFilters"></div></div><div class="sp-body"><p class="sp-status" id="spStatus" aria-live="polite"></p><div class="sp-grid" id="spGrid"></div><div class="sp-empty" id="spEmpty" hidden></div><button id="spMore" type="button" class="sp-filter" hidden style="display:block;margin:20px auto">عرض المزيد</button></div></dialog>
+<script id="atyaf-v194-search-script">
+(()=>{'use strict';const d=document.getElementById('atyafSearchPage'),q=document.getElementById('spQuery'),grid=document.getElementById('spGrid'),status=document.getElementById('spStatus'),empty=document.getElementById('spEmpty'),more=document.getElementById('spMore'),filters=document.getElementById('spFilters');let mode='all',limit=40,frame=0,previous=null;const norm=v=>String(v??'').toLowerCase().normalize('NFKD').replace(/[\u064b-\u065f\u0670\u0640]/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').trim();const pool=()=>Array.isArray(window.ATYAAF_LIVE_PRODUCTS)?window.ATYAAF_LIVE_PRODUCTS:[];const icons={heart:'<svg viewBox="0 0 24 24"><path d="M20.8 4.6a5.4 5.4 0 0 0-7.6 0L12 5.8l-1.2-1.2a5.4 5.4 0 0 0-7.6 7.6L12 21l8.8-8.8a5.4 5.4 0 0 0 0-7.6Z"/></svg>',bag:'<svg viewBox="0 0 24 24"><rect x="4.5" y="8" width="15" height="13" rx="2"/><path d="M9 9V6a3 3 0 0 1 6 0v3"/></svg>'};function el(tag,cls,txt){const n=document.createElement(tag);if(cls)n.className=cls;if(txt!=null)n.textContent=txt;return n}function btn(cls,label,fn){const b=el('button',cls);b.type='button';b.setAttribute('aria-label',label);b.addEventListener('click',fn);return b}function liked(id){try{return JSON.parse(localStorage.getItem('atyaaf-favs')||'[]').some(v=>String(v)===String(id))}catch{return false}}function close(){if(d.open)d.close()}function view(id){close();if(typeof quickView==='function')quickView(id)}function price(v){return typeof money==='function'?money(v):String(v??'')}
+function render(){const terms=norm(q.value).split(/\s+/).filter(Boolean);const list=pool().filter(p=>{const hay=norm([p.name,p.brand,p.desc,p.description,...(Array.isArray(p.tags)?p.tags:[])].join(' '));return terms.every(t=>hay.includes(t))&&(mode==='all'||(mode==='offers'?Number(p.old)>Number(p.price):mode==='available'?p.stock==null||Number(p.stock)>0:liked(p.id)))});status.textContent=list.length+' منتج';grid.replaceChildren();empty.hidden=!!list.length;empty.textContent=pool().length?'لم نجد منتجات مطابقة. جرّب كلمة أخرى.':'لا توجد منتجات متاحة للبحث حاليًا.';more.hidden=list.length<=limit;more.style.display=more.hidden?'none':'block';for(const p of list.slice(0,limit)){const id=String(p.id),a=el('article','sp-card'),photo=btn('sp-photo','عرض '+p.name,()=>view(id));if(p.image){const im=el('img');im.alt=String(p.name||'');im.loading='lazy';try{const u=new URL(p.image,location.href);if(['https:','http:'].includes(u.protocol))im.src=u.href}catch{}photo.append(im)}else photo.textContent='✦';const fav=btn('sp-fav','المفضلة',()=>{if(typeof toggleFav==='function')toggleFav(id);render()});fav.innerHTML=icons.heart;fav.setAttribute('aria-pressed',String(liked(id)));const info=el('div','sp-info'),name=btn('sp-name',String(p.name||''),()=>view(id));name.textContent=p.name||'';const prices=el('div','sp-price',price(p.price));if(Number(p.old)>Number(p.price))prices.append(el('del','',price(p.old)));info.append(el('div','sp-brand',p.brand||''),name,prices);const bag=btn('sp-bag','إضافة إلى السلة',async()=>{bag.disabled=true;try{if(typeof addCart==='function')await addCart(id)}finally{bag.disabled=p.stock!=null&&Number(p.stock)<=0}});bag.innerHTML=icons.bag;bag.disabled=p.stock!=null&&Number(p.stock)<=0;a.dataset.productId=id;a.append(photo,info,fav,bag);if(p.label||bag.disabled)a.append(el('span','sp-badge',bag.disabled?'نفدت الكمية':p.label));grid.append(a)}}function schedule(){cancelAnimationFrame(frame);frame=requestAnimationFrame(render)}for(const [key,label] of [['all','الكل'],['offers','العروض'],['available','متوفر'],['favorites','المفضلة']]){const b=btn('sp-filter',label,()=>{mode=key;limit=40;for(const x of filters.children)x.setAttribute('aria-pressed',String(x===b));render()});b.textContent=label;b.setAttribute('aria-pressed',String(key===mode));filters.append(b)}function open(e){e?.preventDefault();if(d.open)return;previous=document.activeElement;document.getElementById('atyafSearchPopover')?.classList.remove('open');d.showModal();render();q.focus();}d.addEventListener('close',()=>{previous?.focus?.({preventScroll:true})});document.getElementById('spBack').onclick=close;document.getElementById('spClear').onclick=()=>{q.value='';limit=40;render();q.focus()};document.getElementById('spForm').onsubmit=e=>{e.preventDefault();render();q.blur()};q.addEventListener('input',()=>{limit=40;schedule()});more.onclick=()=>{limit+=40;render()};window.toggleHeaderSearch=open;window.closeHeaderSearch=close;document.addEventListener('atyaf:settings-applied',()=>{if(d.open)schedule()});document.addEventListener('click',e=>{if(e.target.closest('.atyaf-search-toggle')){e.preventDefault();e.stopImmediatePropagation();open(e)}},true);
+})();
+</script>
+
+<style id="atyaf-v196-stock-stamp">
+html body .v196-unavailable{position:relative!important;background:#e8e6e3!important}
+html body .v196-unavailable :is(.product-visual,.atyaf-fav-visual,.sp-photo){position:relative!important;isolation:isolate;overflow:hidden!important}
+html body .v196-unavailable :is(.product-visual,.atyaf-fav-visual,.sp-photo) img{filter:grayscale(.85) brightness(.55)!important;opacity:.8!important}
+html body .v196-unavailable :is(.product-info,.atyaf-fav-copy,.sp-info){opacity:.65!important}
+html body .v196-stamp{position:absolute!important;top:50%;left:50%;transform:translate(-50%,-50%) rotate(-12deg);z-index:8;white-space:nowrap;pointer-events:none;border:2px solid #fff;border-radius:5px;outline:1px solid #822c2c;background:#822c2cee;color:#fff;padding:5px 9px;font-size:clamp(10px,3vw,14px);font-weight:800;line-height:1.4;box-shadow:0 2px 8px #0003;direction:rtl}
+html body .v196-unavailable .v195-stock-label{display:none!important}
+html body .v196-blocked{opacity:.45!important;cursor:not-allowed!important;filter:grayscale(1)}
+</style>
+<script id="atyaf-v196-stock-stamp-js">
+(()=>{'use strict';
+const cards='.product[data-product-id],.atyaf-fav-card[data-product-id],.sp-card[data-product-id]';
+const actions='.atyaf-quick-bag,.atyaf-v89-bag,.atyaf-cart-action,.product-actions .btn-primary,.gift-buy-btn,.atyaf-fav-add,.sp-bag,[data-cart-product-id]';
+let frame=0;
+function refresh(){const pool=Array.isArray(window.ATYAAF_LIVE_PRODUCTS)?window.ATYAAF_LIVE_PRODUCTS:[];const map=new Map(pool.map(p=>[String(p.id),p]));let cart=[];try{cart=typeof state!=='undefined'&&Array.isArray(state.cart)?state.cart:JSON.parse(localStorage.getItem('atyaaf-cart')||'[]')}catch{}const qty=new Map();for(const x of Array.isArray(cart)?cart:[])qty.set(String(x.id),(qty.get(String(x.id))||0)+Math.max(0,Number(x.qty)||0));
+for(const card of document.querySelectorAll(cards)){const id=card.dataset.productId,p=map.get(id);if(!p)continue;const known=p.stock!=null&&Number.isFinite(Number(p.stock));const out=known&&Number(p.stock)<=0;const full=known&&Number(p.stock)>0&&(qty.get(id)||0)>=Number(p.stock);const blocked=out||full;card.classList.toggle('v196-unavailable',blocked);const visual=card.querySelector('.product-visual,.atyaf-fav-visual,.sp-photo');let stamp=visual?.querySelector('.v196-stamp');if(blocked&&visual){if(!stamp){stamp=document.createElement('span');stamp.className='v196-stamp';visual.append(stamp)}const label=out?'نفدت الكمية':'الكمية في سلتك';if(stamp.textContent!==label)stamp.textContent=label;}else stamp?.remove();for(const b of card.querySelectorAll(actions)){if(blocked){if(!b.disabled){b.dataset.v196Disabled='1';b.disabled=true;}b.classList.add('v196-blocked');}else{if(b.dataset.v196Disabled==='1'){b.disabled=false;delete b.dataset.v196Disabled;}b.classList.remove('v196-blocked');}}}}
+function schedule(){if(frame)return;frame=requestAnimationFrame(()=>{frame=0;refresh()})}window.atyafRefreshStockCards=schedule;
+new MutationObserver(schedule).observe(document.body,{childList:true,subtree:true});window.addEventListener('atyaf:products-rendered',schedule);document.addEventListener('atyaf:settings-applied',schedule);window.addEventListener('storage',schedule);document.addEventListener('click',schedule,true);schedule();
+})();
+</script>
+
+
+<style id="atyaf-v198-detail-header-clearance">
+@media(max-width:767px){
+ html body #productModal.styaf-detail-mode.open{top:var(--atyaf-v75-header-height,110px)!important;bottom:0!important;left:0!important;right:0!important;height:auto!important;max-height:none!important;scroll-padding-top:12px;}
+ html body #productModal.styaf-detail-mode .styaf-v47-product .styaf-detail-photo{position:relative!important;box-sizing:border-box!important;aspect-ratio:1/1.02!important;min-height:0!important;}
+ html body #productModal.styaf-detail-mode .styaf-v47-product .styaf-detail-photo>img{display:block!important;width:100%!important;height:100%!important;max-height:none!important;box-sizing:border-box!important;object-fit:contain!important;object-position:center!important;padding:12px 7% 48px!important;}
+ html body #productModal.styaf-detail-mode .styaf-detail-photo>.atyaf-product-back{top:10px!important;right:12px!important;}
+}
+</style>
+<style id="atyaf-v199-contact">
+html body .atyaf-v170-contact-row{direction:rtl!important;display:flex!important;flex-wrap:nowrap!important;justify-content:space-between!important;align-items:center!important;gap:8px!important;padding:20px 0!important}
+html body .atyaf-v170-contact-row a{display:inline-flex!important;flex-direction:row!important;align-items:center!important;gap:4px!important;min-width:0;color:#c5cbd2!important;font-size:clamp(9px,2.55vw,12px)!important;line-height:1.5!important;white-space:nowrap!important;margin:0!important}
+html body .atyaf-v170-contact-row svg{width:15px!important;height:15px!important;flex:0 0 15px!important}
+html body .atyaf-v170-contact-row a[aria-label="البريد الإلكتروني"] span{overflow-wrap:anywhere;white-space:normal;text-align:center;direction:ltr}
+html body .atyaf-v170-contact-row a[aria-label="الهاتف"] span{direction:ltr}
+</style>
+<script id="atyaf-v199-contact-js">
+(()=>{
+'use strict';
+const selector='.atyaf-v170-contact-row';
+function sync(){
+ const g={...(typeof atyafGeneralSettings==='object'?atyafGeneralSettings:{}),...(window.ATYAF_ADMIN_SETTINGS?.general||{})};
+ const phone=String(g.phone||g.whatsapp||'').trim();
+ const email=String(g.email||'').trim();
+ document.querySelectorAll(selector).forEach(row=>{
+ const p=row.querySelector('[aria-label="الهاتف"]'),e=row.querySelector('[aria-label="البريد الإلكتروني"]'),b=row.querySelector('[aria-label="فروعنا"]');
+ if(!p||!e||!b)return;
+ if(row.firstElementChild!==p)row.prepend(p);
+ if(p.nextElementSibling!==e)p.after(e);
+ const number=phone.replace(/[\s()\-]/g,'');
+ for(const [a,value,href,fallback] of [[p,phone,/^\+?\d{7,16}$/.test(number)?'tel:'+number:'','اتصل بنا'],[e,email,/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(email)?'mailto:'+email:'','البريد الإلكتروني']]){
+ const label=href?value:fallback;
+ if(a.querySelector('span').textContent!==label)a.querySelector('span').textContent=label;
+ if(href){a.removeAttribute('onclick');if(a.getAttribute('href')!==href)a.setAttribute('href',href)}else{a.setAttribute('href','javascript:void(0)');a.setAttribute('onclick','showContactInfo()')}
+ }
+ });
+}
+let queued=false;function schedule(){if(queued)return;queued=true;requestAnimationFrame(()=>{queued=false;sync()})}
+document.addEventListener('atyaf:settings-applied',schedule);document.addEventListener('atyaf:contact-updated',schedule);
+new MutationObserver(records=>{if(records.some(r=>Array.from(r.addedNodes).some(n=>n.nodeType===1&&(n.matches(selector)||n.querySelector(selector)))))schedule()}).observe(document.body,{childList:true,subtree:true});
+sync();
+})();
+</script>
+
+<style id="atyaf-v153-scent-arch">
+/* Storefront scent tiles only: portrait arch, image and overlaid caption. */
+html body main#store #atyafScentTiles{display:flex!important;flex-wrap:nowrap!important;direction:rtl!important;gap:10px!important;align-items:stretch!important;overflow-x:auto!important;overflow-y:hidden!important;scroll-snap-type:x proximity!important;scrollbar-width:none!important;padding:2px 0 6px!important;}
+html body main#store #atyafScentTiles::-webkit-scrollbar{display:none!important}
+html body main#store #atyafScentTiles > .atyaf-scent-tile{position:relative!important;isolation:isolate;display:block!important;flex:0 0 clamp(110px,24vw,170px)!important;width:clamp(110px,24vw,170px)!important;min-width:0!important;max-width:none!important;aspect-ratio: 0.76!important;height:auto!important;padding:0!important;margin:0!important;overflow:hidden!important;border:1px solid var(--sc-border-color,#dedbd5)!important;border-radius:50% 50% 0 0 / 38% 38% 0 0!important;background:var(--sc-bg,#fff)!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;scroll-snap-align:start!important;}
+html body main#store #atyafScentTiles .atyaf-scent-art{position:absolute!important;inset:0!important;width:100%!important;max-width:none!important;height:100%!important;aspect-ratio:auto!important;border:0!important;border-radius:0!important;background:transparent!important;display:grid!important;place-items:center!important;overflow:hidden!important;}
+html body main#store #atyafScentTiles .atyaf-scent-art img{width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;object-fit:cover!important;object-position:center!important;border-radius:0!important;display:block!important;}
+html body main#store #atyafScentTiles > .atyaf-scent-tile::after{content:"";position:absolute;inset:45% 0 0;background:linear-gradient(transparent,rgba(0,0,0,.65));z-index:1;pointer-events:none;}
+html body main#store #atyafScentTiles .atyaf-scent-tile strong{position:absolute!important;z-index:2;inset:auto 4px 8px!important;display:block!important;color:#fff!important;font-size:var(--sc-font,13px)!important;font-weight:700!important;line-height:1.4!important;text-align:center!important;text-shadow:0 1px 3px #0008;white-space:normal!important;pointer-events:none;}
+html body main#store #atyafScentTiles > .atyaf-scent-tile:focus-visible{outline:2px solid #b47a4f;outline-offset:-3px;}
+@media(max-width:767px){html body main#store #atyafScentTiles > .atyaf-scent-tile{flex-basis:calc((100% - 25px)/3.55)!important;width:calc((100% - 25px)/3.55)!important;}}
+</style>
+<style id="atyaf-unified-reference-font">
+:root{--atyaf-global-font: "Tajawal", Arial, sans-serif !important;--font: "Tajawal", Arial, sans-serif !important;--bs-font: "Tajawal", Arial, sans-serif !important;--gift-font: "Tajawal", Arial, sans-serif !important;--benefit-font: "Tajawal", Arial, sans-serif !important;--atyaf-brand-font: "Tajawal", Arial, sans-serif !important;--atyaf-profile-font: "Tajawal", Arial, sans-serif !important;}
+html:root body,html:root body *:not(svg):not(svg *):not(.fa):not(.fas):not(.far):not(.fab):not(.fal):not(.fad):not([class*="fa-"]):not(.material-icons):not(.material-symbols-outlined):not(.material-symbols-rounded):not([class*="iconfont"]):not([data-icon-font]){font-family:"Tajawal", Arial, sans-serif !important;}
+html:root body input::placeholder,html:root body textarea::placeholder{font-family:"Tajawal", Arial, sans-serif !important;}
+html:root body svg text{font-family:"Tajawal", Arial, sans-serif !important;}
+html:root body,html:root body *:not(svg):not(svg *):not(.fa):not(.fas):not(.far):not(.fab):not(.fal):not(.fad):not([class*="fa-"]):not(.material-icons):not(.material-symbols-outlined):not(.material-symbols-rounded):not([class*="iconfont"]):not([data-icon-font]){font-style:normal!important;font-synthesis:none;}
+</style>
+
+<style id="atyaf-scent-ads-css">
+#atyafScentAds{width:min(1180px,calc(100% - 24px));margin:12px auto 20px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;direction:rtl}
+#atyafScentAds[hidden],body.atyaf-scent-only #atyafScentAds,body.atyaf-single-brand-view #atyafScentAds,body.atyaf-curated-full #atyafScentAds{display:none!important}
+#atyafScentAds .scent-ad{display:block;overflow:hidden;border-radius:9px;aspect-ratio:1;background:#f5f2ed;min-width:0}
+#atyafScentAds .scent-ad.wide{grid-column:1/-1;aspect-ratio:2/1}
+#atyafScentAds img{display:block;width:100%;height:100%;object-fit:cover}
+#atyafAdEditor{margin-top:18px}#atyafAdEditor input,#atyafAdEditor select{width:100%;padding:9px;border:1px solid #ddd;border-radius:8px}#atyafAdEditor .ad-row{display:grid;gap:8px;padding:12px;margin:10px 0;border:1px solid #ddd;border-radius:10px}#atyafAdEditor button{padding:9px;margin:4px;border-radius:8px}
+</style>
+<script id="atyaf-scent-ads-js">
+(()=>{'use strict';
+const key='scent_ad_grid', box=document.getElementById('atyafScentAds');
+const safe=v=>{try{const u=new URL(String(v),location.href);return ['https:','http:'].includes(u.protocol)?u.href:''}catch{return ''}};
+const parse=v=>{try{if(typeof v==='string')v=JSON.parse(v);return Array.isArray(v?.items)?v.items:[]}catch{return []}};
+function render(v){box.replaceChildren();for(const a of parse(v)){if(a.enabled===false||!a.image||!safe(a.image))continue;const el=document.createElement(a.link&&safe(a.link)?'a':'div');el.className='scent-ad'+(a.wide?' wide':'');if(el.tagName==='A')el.href=safe(a.link);const img=document.createElement('img');img.src=safe(a.image);img.alt=a.alt||'إعلان أطياف';img.loading='lazy';el.append(img);box.append(el)}box.hidden=!box.children.length;}
+document.addEventListener('atyaf:settings-applied',e=>render(e.detail?.[key]));if(window.ATYAF_ADMIN_SETTINGS)render(window.ATYAF_ADMIN_SETTINGS[key]);
+const editor=document.createElement('section');editor.id='atyafAdEditor';editor.className='admin-card';editor.innerHTML='<h3>الإعلانات بعد الروائح</h3><p>صورة عريضة أو مربعة. أدخل رابط الصورة المنشورة.</p><button type="button" id="adLoad">تحميل الإعلانات</button><div id="adRows"></div><button type="button" id="adAdd" disabled>إضافة إعلان</button><button type="button" id="adSave" disabled>حفظ ونشر التغييرات</button><p role="status" id="adStatus"></p>';document.querySelector('#admin .container').append(editor);
+const $=id=>document.getElementById(id), rows=$('adRows'), status=$('adStatus');let loaded=false,record=null;
+function row(a={}){const r=document.createElement('div');r.className='ad-row';r.innerHTML='<label>رابط الصورة<input type="url" data-k="image" required></label><label>رابط الإعلان (اختياري)<input data-k="link"></label><label>وصف الصورة<input data-k="alt"></label><label>الحجم<select data-k="wide"><option value="true">عريض</option><option value="false">مربع</option></select></label><label>الحالة<select data-k="enabled"><option value="true">ظاهر</option><option value="false">مخفي</option></select></label><div><button type="button" data-m="up">↑</button><button type="button" data-m="down">↓</button><button type="button" data-m="delete">حذف</button></div>';for(const k of ['image','link','alt'])r.querySelector(`[data-k="${k}"]`).value=a[k]||'';r.querySelector('[data-k="wide"]').value=String(a.wide??!rows.children.length);r.querySelector('[data-k="enabled"]').value=String(a.enabled!==false);r.onclick=e=>{const m=e.target.dataset.m;if(m==='delete')r.remove();if(m==='up'&&r.previousElementSibling)rows.insertBefore(r,r.previousElementSibling);if(m==='down'&&r.nextElementSibling)rows.insertBefore(r.nextElementSibling,r)};rows.append(r)}
+async function auth(){const db=window.atyafDb;if(!db)throw Error('الاتصال غير متاح');const {data,error}=await db.auth.getUser();if(error||!data.user)throw Error('سجل الدخول بحساب الإدارة المخول في Supabase أولاً');return db}
+$('adLoad').onclick=async()=>{try{const db=await auth();const {data,error}=await db.from('settings').select('id,value').eq('key',key).order('updated_at',{ascending:false}).limit(1);if(error)throw error;record=data[0]||null;rows.replaceChildren();parse(record?.value).forEach(row);loaded=true;$('adAdd').disabled=$('adSave').disabled=false;status.textContent='تم التحميل'}catch(e){status.textContent=e.message}};
+$('adAdd').onclick=()=>row();$('adSave').onclick=async()=>{if(!loaded)return;const btn=$('adSave');btn.disabled=true;try{const db=await auth();const items=[...rows.children].map(r=>{const a={};r.querySelectorAll('[data-k]').forEach(i=>a[i.dataset.k]=i.tagName==='SELECT'?i.value==='true':i.value.trim());if(!a.image||!safe(a.image)|| (a.link&&!safe(a.link)))throw Error('تحقق من روابط الصور والإعلانات');return a});const value={items};const q=record?db.from('settings').update({value}).eq('id',record.id):db.from('settings').insert({key,value});const {data,error}=await q.select('id,value').single();if(error)throw error;record=data;render(value);status.textContent='تم الحفظ والنشر';window.atyafSyncAdminSettings?.()}catch(e){status.textContent='تعذر الحفظ: '+e.message}finally{btn.disabled=false}};
+})();
+</script>
+
+<style id="atyaf-circular-brand-reference">
+html body main#store #brands .brands{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;direction:rtl!important;gap:24px 10px!important;align-items:start!important;}
+html body main#store #brands .brands>.brand-card{display:flex!important;flex-direction:column!important;align-items:center!important;gap:7px!important;padding:0!important;margin:0!important;background:transparent!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;min-height:0!important;}
+html body main#store #brands .brands>.brand-card>.atyaf-brand-logo-tile{box-sizing:border-box!important;width:100%!important;max-width:112px!important;height:auto!important;min-height:0!important;aspect-ratio:1!important;border-radius:50%!important;border:2px solid #c9a34b!important;padding:3px!important;background:#fffdfa!important;overflow:hidden!important;display:flex!important;align-items:center!important;justify-content:center!important;box-shadow:0 5px 10px #b28b2920!important;}
+html body main#store #brands .brands>.brand-card>.atyaf-brand-logo-tile>.atyaf-brand-logo{display:block!important;width:100%!important;height:100%!important;max-height:none!important;max-width:100%!important;object-fit:contain!important;object-position:center!important;border-radius:50%!important;background:#fffdfa!important;}
+html body main#store #brands .brands>.brand-card>strong{font-family:Tajawal,Arial,sans-serif!important;font-size:14px!important;font-weight:700!important;line-height:1.35!important;color:#25231f!important;text-align:center!important;margin:0!important;min-height:0!important;}
+html body main#store #brands .brands>.brand-card>.atyaf-brand-caption{display:none!important;}
+@media(max-width:767px){html body main#store #brands.section{padding:16px 12px 22px!important;}html body main#store #brands>.section-head{margin-bottom:18px!important;}html body main#store #brands .brands{gap:22px 8px!important;}html body main#store #brands .brands>.brand-card>strong{font-size:12px!important;}html body main#store #brands .brands>.brand-card>.atyaf-brand-logo-tile{max-width:100px!important;}}
+@media(max-width:360px){html body main#store #brands .brands{gap:18px 5px!important;}html body main#store #brands .brands>.brand-card>strong{font-size:10px!important;}}
+</style>
+
+<style id="atyaf-detail-rtl-final">
+html body #productModal.styaf-detail-mode .styaf-v47-product .styaf-detail-info{direction:rtl!important;text-align:right!important;display:block!important;width:100%!important;min-width:0!important;color:#292929!important;font-family:Tajawal,Arial,sans-serif!important}
+html body #productModal.styaf-detail-mode .styaf-v47-product .styaf-detail-info :is(h1,.atyaf-detail-brand,.styaf-v47-saving,.atyaf-stock-detail,.atyaf-detail-copy,.styaf-detail-desc,.atyaf-more-desc,.atyaf-shipping-details,.atyaf-shipping-details p){direction:rtl!important;text-align:right!important;letter-spacing:0!important}
+html body #productModal.styaf-detail-mode .styaf-v47-product .styaf-detail-info h1{font-size:18px!important;font-weight:700!important;color:#242424!important;line-height:1.65!important;margin:5px 0 10px!important}
+html body #productModal.styaf-detail-mode .styaf-detail-info .atyaf-detail-brand{font-size:13px!important;color:#666!important;font-weight:500!important}
+html body #productModal.styaf-detail-mode .styaf-v47-product .styaf-detail-info .styaf-detail-price{direction:rtl!important;justify-content:flex-start!important;align-items:baseline!important;gap:10px!important;font-size:27px!important;line-height:1.4!important;margin:8px 0 3px!important;color:#bd4039!important}
+html body #productModal.styaf-detail-mode .styaf-detail-info .styaf-v47-saving{font-size:13px!important;font-weight:700!important}
+html body #productModal.styaf-detail-mode .styaf-detail-info .atyaf-detail-copy{font-size:15px!important;line-height:1.9!important;color:#606060!important;font-weight:500!important}
+html body #productModal.styaf-detail-mode .styaf-detail-info .atyaf-more-desc{font-size:14px!important;font-weight:700!important}
+html body #productModal.styaf-detail-mode .styaf-detail-info .styaf-v47-badges{direction:rtl!important;justify-content:flex-start!important;flex-direction:row!important}
+html body #productModal.styaf-detail-mode .styaf-detail-info .styaf-v47-quantity-row{direction:rtl!important;text-align:right!important;justify-content:space-between!important}
+html body #productModal.styaf-detail-mode .styaf-detail-info .styaf-detail-qty{direction:ltr!important}
+html body #productModal.styaf-detail-mode .styaf-detail-info .styaf-v47-trust{direction:rtl!important;text-align:right!important;font-size:13px!important;color:#666!important;line-height:1.8!important;padding:20px 0!important}
+html body #productModal.styaf-detail-mode .styaf-detail-info .styaf-v47-trust > :is(div,button){display:flex!important;direction:rtl!important;flex-direction:row!important;justify-content:flex-start!important;align-items:center!important;width:100%!important;gap:8px!important;padding:4px 0!important;text-align:right!important;font-size:13px!important;line-height:1.8!important}
+html body #productModal.styaf-detail-mode .styaf-detail-info .styaf-v47-trust > :is(div,button) > span{flex:1 1 auto!important;width:auto!important;min-width:0!important;max-width:none!important;white-space:normal!important;text-align:right!important;font-size:13px!important;color:inherit!important}
+html body #productModal.styaf-detail-mode .styaf-detail-info .styaf-v47-trust svg{width:17px!important;height:17px!important;flex:0 0 17px!important}
+html body #productModal.styaf-detail-mode .styaf-detail-info .atyaf-shipping-details summary{direction:rtl!important;text-align:right!important;display:flex!important;justify-content:space-between!important;align-items:center!important;font-size:16px!important;font-weight:700!important;color:#252525!important}
+html body #productModal.styaf-detail-mode .styaf-v47-product .styaf-related-head{direction:rtl!important;text-align:right!important;justify-content:flex-start!important}
+</style>
+</body>
+</html>
+
+

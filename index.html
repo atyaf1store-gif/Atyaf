@@ -2953,7 +2953,8 @@ html body #topbar.topbar>span{
     function escapeHtml(value){return String(value??'').replace(/[&<>\'"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','\'':'&#39;','"':'&quot;'}[c]))}
     function safeLink(value){let v=String(value||'#products').trim();return /^(https?:|#|\/)/i.test(v)?v:'#products'}
     /* ===== شاشة الإعلان الرئيسية: تقرأ نفس إعدادات Supabase القديمة ===== */
-    let heroAdTimer=null,heroAdIndex=0,heroAdSlides=[];
+    let heroAdTimer=null,heroAdIndex=0,heroAdSlides=[],heroProgressMs=4500;
+    function heroProgressRestart(){clearTimeout(heroAdTimer);const dot=document.querySelector("#heroAdDots .active");if(dot){dot.style.animation="none";dot.classList.remove("atyaf-progress-running");void dot.offsetWidth;dot.style.animation="";dot.classList.add("atyaf-progress-running");}if(heroAdSlides.length>1&&!document.hidden)heroAdTimer=setTimeout(()=>heroAdTo(heroAdIndex+1),heroProgressMs);}
     function atyafMediaUrl(item){if(!item)return '';if(typeof item==='string')return item.trim();return String(item.url||item.src||item.publicUrl||item.public_url||item.image||item.image_url||item.video||item.video_url||item.path||item.file||'').trim()}
     function normalizeHeroAd(raw){
       let x=raw;if(typeof x==='string'){try{x=JSON.parse(x)}catch(e){x={}}}if(!x||typeof x!=='object')x={};
@@ -2988,6 +2989,7 @@ html body #topbar.topbar>span{
           el.setAttribute('aria-current',active?'true':'false');
           el.setAttribute('aria-pressed',String(active));
         });
+        heroProgressRestart();
         root.querySelectorAll('.hero-ad-slide video').forEach((v,i)=>{
           if(i===next&&!document.hidden)v.play().catch(()=>{});
           else v.pause();
@@ -3004,12 +3006,12 @@ html body #topbar.topbar>span{
       },390);
     }
     function renderHeroAd(raw){
-      const track=document.getElementById('heroAdTrack'),dots=document.getElementById('heroAdDots');if(!track||!dots)return;clearInterval(heroAdTimer);heroAdTimer=null;clearTimeout(atyafAdTransitionTimer);atyafAdTransitioning=false;track.closest('.hero-ad')?.classList.remove('atyaf-ad-fading');const a=normalizeHeroAd(raw);const heroBox=track.closest('.hero-ad');if(heroBox){const px=(v,d)=>Math.min(1600,Math.max(120,Number.isFinite(v)&&v>0?v:d))+'px';heroBox.style.setProperty('--atyaf-hero-height',px(a.heightDesktop,650));heroBox.style.setProperty('--atyaf-hero-tablet-height',px(a.heightTablet,520));heroBox.style.setProperty('--atyaf-hero-mobile-height',px(a.heightMobile,360));heroBox.style.setProperty('--atyaf-hero-fit',a.fit)}a.position=/^[a-z0-9% .-]{1,48}$/i.test(a.position)?a.position:'center';heroAdSlides=a.media;
+      const track=document.getElementById('heroAdTrack'),dots=document.getElementById('heroAdDots');if(!track||!dots)return;clearInterval(heroAdTimer);heroAdTimer=null;clearTimeout(atyafAdTransitionTimer);atyafAdTransitioning=false;track.closest('.hero-ad')?.classList.remove('atyaf-ad-fading');const a=normalizeHeroAd(raw);heroProgressMs=a.interval;dots.style.setProperty("--ad-progress-time",a.interval+"ms");const heroBox=track.closest('.hero-ad');if(heroBox){const px=(v,d)=>Math.min(1600,Math.max(120,Number.isFinite(v)&&v>0?v:d))+'px';heroBox.style.setProperty('--atyaf-hero-height',px(a.heightDesktop,650));heroBox.style.setProperty('--atyaf-hero-tablet-height',px(a.heightTablet,520));heroBox.style.setProperty('--atyaf-hero-mobile-height',px(a.heightMobile,360));heroBox.style.setProperty('--atyaf-hero-fit',a.fit)}a.position=/^[a-z0-9% .-]{1,48}$/i.test(a.position)?a.position:'center';heroAdSlides=a.media;
       if(!a.enabled||!a.media.length){track.innerHTML='';dots.innerHTML='';track.closest('.hero-ad')?.setAttribute('hidden','');return} track.closest('.hero-ad')?.removeAttribute('hidden');
       track.innerHTML=a.media.map((url,i)=>{const v=/\\.(mp4|webm|ogg)(?:\\?|#|$)/i.test(url);const m=v?`<video src="${escapeHtml(url)}" muted playsinline autoplay loop preload="metadata" style="object-fit:${escapeHtml(a.fit)};object-position:${escapeHtml(a.position)}"></video>`:`<img src="${escapeHtml(url)}" alt="إعلان أطياف" style="object-fit:${escapeHtml(a.fit)};object-position:${escapeHtml(a.position)}" ${i?'loading="lazy"':''}>`;return `<div class="hero-ad-slide ${i===0?'active':''}">${m}${a.link?`<a class="hero-ad-link" href="${safeLink(a.link)}" aria-label="فتح الإعلان"></a>`:''}</div>`}).join('')+'<div class="hero-ad-shade"></div>';
-      dots.innerHTML=a.media.length>1?a.media.map((_,i)=>`<button class="hero-ad-dot ${i===0?'active':''}" onclick="heroAdTo(${i})" aria-label="إعلان ${i+1}"></button>`).join(''):'';heroAdIndex=0;heroAdTo(0);if(a.media.length>1)heroAdTimer=setInterval(()=>{if(!document.hidden&&!atyafAdTransitioning)heroAdTo(heroAdIndex+1)},a.interval);
+      dots.innerHTML=a.media.length>1?a.media.map((_,i)=>`<button class="hero-ad-dot ${i===0?'active':''}" onclick="heroAdTo(${i})" aria-label="إعلان ${i+1}"></button>`).join(''):'';heroAdIndex=0;heroAdTo(0);
     }
-    document.addEventListener('visibilitychange',()=>{if(!document.hidden&&heroAdSlides.length)heroAdTo(heroAdIndex);else document.querySelectorAll('#home video').forEach(v=>v.pause())});
+    document.addEventListener('visibilitychange',()=>{if(!document.hidden&&heroAdSlides.length)heroAdTo(heroAdIndex);else {clearTimeout(heroAdTimer);document.querySelectorAll('#home video').forEach(v=>v.pause())}});
     window.atyafRenderHeroAds=renderHeroAd;
     // Unified admin bridge below is the only source of hero updates.
     async function loadHeroAds(){
@@ -3726,7 +3728,8 @@ function atyafLowerGo(n){
   if(!slides.length)return;
   atyafLowerAdIndex=(Number(n)+slides.length)%slides.length;
   slides.forEach((x,i)=>x.classList.toggle("active",i===atyafLowerAdIndex));
-  dots.forEach((x,i)=>x.classList.toggle("active",i===atyafLowerAdIndex));
+  dots.forEach((x,i)=>{x.classList.toggle("active",i===atyafLowerAdIndex);x.classList.remove("atyaf-progress-running");if(i===atyafLowerAdIndex){void x.offsetWidth;x.classList.add("atyaf-progress-running");}});
+  clearTimeout(atyafLowerAdTimer);if(slides.length>1)atyafLowerAdTimer=setTimeout(()=>atyafLowerGo(atyafLowerAdIndex+1),Number(box.dataset.progressMs)||4000);
 }
 function atyafRenderLowerAds(raw){
   const box=document.getElementById("atyafLowerAds");
@@ -3757,7 +3760,7 @@ function atyafRenderLowerAds(raw){
   }else{box.onclick=null;box.style.cursor=""}
 
   atyafLowerAdIndex=0;
-  if(s.media.length>1)atyafLowerAdTimer=setInterval(()=>atyafLowerGo(atyafLowerAdIndex+1),s.interval);
+  box.dataset.progressMs=s.interval;box.style.setProperty("--ad-progress-time",s.interval+"ms");atyafLowerGo(0);
 }
 window.atyafRenderLowerAds=atyafRenderLowerAds;
 
@@ -9270,6 +9273,23 @@ html body #productModal.styaf-detail-mode .styaf-detail-info .styaf-v47-trust > 
 html body #productModal.styaf-detail-mode .styaf-detail-info .styaf-v47-trust svg{width:17px!important;height:17px!important;flex:0 0 17px!important}
 html body #productModal.styaf-detail-mode .styaf-detail-info .atyaf-shipping-details summary{direction:rtl!important;text-align:right!important;display:flex!important;justify-content:space-between!important;align-items:center!important;font-size:16px!important;font-weight:700!important;color:#252525!important}
 html body #productModal.styaf-detail-mode .styaf-v47-product .styaf-related-head{direction:rtl!important;text-align:right!important;justify-content:flex-start!important}
+</style>
+<style id="atyaf-ad-progress-benefits-final">
+html body main#store #home.hero-ad #heroAdDots:not(:empty),html body #atyafLowerAds .atyaf-lower-dots:not(:empty){display:flex!important;align-items:center!important;justify-content:center!important;gap:8px!important;padding:9px 13px!important;background:rgba(25,20,15,.38)!important;border-radius:30px!important;bottom:14px!important;backdrop-filter:blur(5px);direction:rtl!important;}
+html body main#store #home.hero-ad #heroAdDots .hero-ad-dot,html body #atyafLowerAds .atyaf-lower-dots .atyaf-lower-dot{position:relative!important;overflow:hidden!important;flex:0 0 auto!important;width:13px!important;min-width:13px!important;height:4px!important;min-height:4px!important;max-height:4px!important;border:0!important;border-radius:99px!important;padding:0!important;background:rgba(255,255,255,.48)!important;transform:none!important;transition:width .2s ease!important;}
+html body main#store #home.hero-ad #heroAdDots .hero-ad-dot.active,html body #atyafLowerAds .atyaf-lower-dots .atyaf-lower-dot.active{width:30px!important;min-width:30px!important;background:rgba(255,255,255,.48)!important;}
+#heroAdDots .hero-ad-dot.active::after,#atyafLowerAds .atyaf-lower-dot.active::after{content:"";position:absolute;inset:0;background:#fff;border-radius:inherit;transform:scaleX(0);transform-origin:right center;}
+#heroAdDots .atyaf-progress-running.active::after,#atyafLowerAds .atyaf-progress-running.active::after{animation:atyafAdFill var(--ad-progress-time,4500ms) linear forwards;}
+@keyframes atyafAdFill{to{transform:scaleX(1)}}
+@media(max-width:767px){
+html body main#store>section.container.benefits[aria-hidden="false"]{direction:rtl!important;padding:0!important;gap:0!important;border:1px solid #353535!important;min-height:62px!important;}
+html body main#store>section.container.benefits[aria-hidden="false"]>.benefit{direction:rtl!important;grid-template-columns:26px minmax(0,1fr)!important;min-height:62px!important;padding:8px 7px!important;gap:2px 6px!important;border:0!important;font-family:"Tajawal",Arial,sans-serif!important;}
+html body main#store>section.container.benefits[aria-hidden="false"]>.benefit:nth-child(even){border-right:1px solid #353535!important;}
+html body main#store>section.container.benefits[aria-hidden="false"]>.benefit:nth-child(n+3){border-top:1px solid #353535!important;}
+html body main#store>section.container.benefits[aria-hidden="false"]>.benefit>b{font-size:14px!important;font-weight:700!important;color:#222!important;justify-self:stretch!important;}
+html body main#store>section.container.benefits[aria-hidden="false"]>.benefit>span,html body main#store>section.container.benefits[aria-hidden="false"]>.benefit>a.atyaf-ref-policy-link{font-size:11px!important;line-height:1.4!important;color:#666!important;justify-self:stretch!important;}
+html body main#store>section.container.benefits[aria-hidden="false"]>.benefit>i{color:#333!important;}
+}
 </style>
 </body>
 </html>

@@ -2665,7 +2665,7 @@ footer .atyaf-footer-social .atyaf-footer-social-link:focus-visible{outline:2px 
 #atyafIntroV12 .v193-left{left:0}#atyafIntroV12 .v193-right{right:0}
 #atyafIntroV12 .v193-line{position:absolute;left:50%;top:0;bottom:0;width:1px;background:linear-gradient(transparent,#c99b51aa,transparent);opacity:0;transform:scaleY(.05);animation:atyafLine .65s .15s ease forwards}
 #atyafIntroV12 .v193-brand{position:relative;display:flex;flex-direction:column;align-items:center;gap:16px;opacity:0;transform:translateY(-2vh) scale(.94);transition:opacity .3s,transform .4s;direction:ltr}
-#atyafIntroV12 .v193-mark{position:relative;width:clamp(110px,31vw,150px);height:clamp(110px,31vw,150px);border-radius:22%;overflow:hidden;box-shadow:0 0 65px #d9a74235;display:grid;place-items:center;color:#f5d58a;font: bold 52px Georgia,serif}
+#atyafIntroV12 .v193-mark{position:relative;width:clamp(110px,31vw,150px);height:clamp(110px,31vw,150px);border-radius:0;overflow:hidden;box-shadow:none;display:grid;place-items:center;color:#f5d58a;font: bold 52px Georgia,serif}
 #atyafIntroV12 .v193-mark img{display:block;width:100%;height:100%;object-fit:contain}
 #atyafIntroV12 .v193-name{font: 400 clamp(22px,6vw,29px) Georgia,serif;letter-spacing:2px;color:#d5ad64;background:linear-gradient(110deg,#a67b38 25%,#fff2bd 48%,#a67b38 70%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;opacity:0}
 #atyafIntroV12.ready .v193-brand{opacity:1;transform:translateY(-2vh) scale(1)}
@@ -2716,12 +2716,16 @@ html body #topbar.topbar>span{
 <script>
 /* ATYAF cinematic split-door intro */
 (function(){
- let root,done=false,started=0,configured=false;
- function mount(){if(root||done)return;root=document.createElement('section');root.id='atyafIntroV12';root.className='atyaf-v193-splash';root.setAttribute('aria-hidden','true');root.innerHTML='<div class="v193-door v193-left"></div><div class="v193-door v193-right"></div><div class="v193-line"></div><div class="v193-brand"><div class="v193-mark"><span>أطياف</span></div><div class="v193-name">Atyaf</div></div>';document.body.append(root);started=performance.now();setTimeout(()=>root?.classList.add('ready'),650);setTimeout(finish,2150);}
+ let root,done=false,started=0,shown=false,requested='',generation=0;
+ const parse=v=>{try{return typeof v==='string'?JSON.parse(v):v||{}}catch{return {}}};
+ function mount(){if(root||done)return;root=document.createElement('section');root.id='atyafIntroV12';root.className='atyaf-v193-splash';root.setAttribute('aria-hidden','true');root.innerHTML='<div class="v193-door v193-left"></div><div class="v193-door v193-right"></div><div class="v193-line"></div><div class="v193-brand"><div class="v193-mark"></div><div class="v193-name">Atyaf</div></div>';document.body.append(root);started=performance.now();setTimeout(()=>{if(!shown)finish()},6500);}
  function finish(){if(done)return;done=true;window.atyafReleaseFirstPaint?.();if(root){root.classList.add('leaving');setTimeout(()=>{root?.remove();root=null},520)}}
- function logo(src){if(!src||!root)return;const img=new Image();img.alt='';img.onload=()=>{if(root&&!done)root.querySelector('.v193-mark').replaceChildren(img)};img.src=src;}
- window.atyafApplyAdminIntroV12=function(raw){if(done||configured)return;configured=true;let cfg=raw;try{if(typeof cfg==='string')cfg=JSON.parse(cfg)}catch{cfg=null}if(cfg?.enabled===false||cfg?.enabled==='false'){finish();return}logo(cfg?.logoImage||document.querySelector('header .atyaf-profile-image-slot img')?.src||(cfg?.mediaType!=='video'?cfg?.mediaUrl:''));};
- document.addEventListener('atyaf:settings-applied',e=>{const p=e.detail?.profile; if(!e.detail?.intro?.logoImage)logo(p?.logoImage||p?.profileImage||p?.image||p?.imageUrl)});
+ function reveal(){if(done||shown)return;shown=true;setTimeout(()=>{if(done)return;root?.classList.add('ready');setTimeout(finish,1500)},Math.max(0,650-(performance.now()-started)));}
+ function logo(src){src=String(src||'').trim();if(!src||!root||done||src===requested)return;requested=src;const ticket=++generation;const img=new Image();img.alt='Atyaf';img.onload=()=>{if(root&&!done&&ticket===generation){root.querySelector('.v193-mark').replaceChildren(img);reveal()}};img.onerror=()=>{if(ticket===generation)requested=''};img.src=src;}
+ function profile(raw){const p=parse(raw);logo(p.logoImage||p.profileImage||p.image||p.imageUrl);}
+ window.atyafApplyAdminIntroV12=function(raw,p){const cfg=parse(raw);if(cfg.enabled===false||cfg.enabled==='false'){finish();return}if(p!=null)profile(p);};
+ document.addEventListener('atyaf:settings-applied',e=>profile(e.detail?.profile));
+ document.addEventListener('DOMContentLoaded',()=>{const header=document.querySelector('header');if(!header)return;const read=()=>{if(!requested)logo(header.querySelector('.atyaf-profile-image-slot img')?.getAttribute('src'))};const observer=new MutationObserver(()=>{if(done)observer.disconnect();else read()});observer.observe(header,{subtree:true,childList:true,attributes:true,attributeFilter:['src']});setTimeout(()=>observer.disconnect(),8500);read();});
  mount();
 })();
 
@@ -4075,7 +4079,7 @@ window.addEventListener("focus",atyafLoadLowerAds);
       (data||[]).forEach(r=>{ if(!(r.key in map)) map[r.key]=val(r.value); });
       // Screen intro is distinct from the upper advertising banner.
       // No splash is displayed before an authoritative settings response.
-      window.atyafApplyAdminIntroV12(map.intro||null);
+      window.atyafApplyAdminIntroV12(map.intro||null,map.profile);
       if(map.topbar)applyTopbar(map.topbar);
       if(map.header)applyHeader(map.header);
       if(map.nav)applyNav(map.nav);

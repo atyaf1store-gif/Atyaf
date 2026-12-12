@@ -2676,7 +2676,7 @@ footer .atyaf-footer-social .atyaf-footer-social-link:focus-visible{outline:2px 
 @keyframes atyafLine{to{opacity:.65;transform:scaleY(1)}}@keyframes atyafSweep{to{transform:translateX(120%)}}@keyframes atyafName{from{opacity:0;background-position:100% 0}to{opacity:1;background-position:0 0}}
 @media(prefers-reduced-motion:reduce){#atyafIntroV12 *{animation-duration:.01ms!important;animation-delay:0ms!important;transition-duration:.01ms!important}}
 
-#atyafIntroV12 .v193-mark{box-shadow:none}
+#atyafIntroV12 .v193-mark{box-shadow:0 0 55px #d9a74245}
 #atyafIntroV12 .v193-mark:empty{visibility:hidden}
 #atyafIntroV12 .v193-name{display:flex;gap:.025em;font:400 clamp(32px,8vw,46px) Georgia,serif;letter-spacing:.035em;background:none;-webkit-text-fill-color:initial;color:#e4bd75}
 #atyafIntroV12 .v193-name span{display:inline-block;opacity:0;background:linear-gradient(110deg,#b88a44 20%,#fff4cc 48%,#d4a75c 75%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
@@ -2725,11 +2725,14 @@ html body #topbar.topbar>span{
 /* ATYAF six-second split-door intro */
 (function(){
  let root,done=false,configured=false;
- function mount(){if(root||done)return;root=document.createElement('section');root.id='atyafIntroV12';root.className='atyaf-v193-splash';root.setAttribute('aria-hidden','true');root.innerHTML='<div class="v193-door v193-left"></div><div class="v193-door v193-right"></div><div class="v193-line"></div><div class="v193-brand"><div class="v193-mark"></div><div class="v193-name" aria-label="Atyaf">'+Array.from('Atyaf').map((c,i)=>'<span style="--i:'+i+'">'+c+'</span>').join('')+'</div></div>';document.body.append(root);setTimeout(()=>root?.classList.add('ready'),850);setTimeout(finish,5100);}
- function finish(){if(done)return;done=true;window.atyafReleaseFirstPaint?.();if(root){root.classList.add('leaving');setTimeout(()=>{root?.remove();root=null},900)}}
- function logo(src){if(typeof src!=='string'||!src.trim()||!root||done)return;const img=new Image();img.alt='';img.onload=()=>{if(root&&!done)root.querySelector('.v193-mark').replaceChildren(img)};img.src=src;}
- window.atyafApplyAdminIntroV12=function(raw){if(done||configured)return;configured=true;let cfg=raw;try{if(typeof cfg==='string')cfg=JSON.parse(cfg)}catch{cfg=null}if(cfg?.enabled===false||cfg?.enabled==='false'){finish();return}logo(cfg?.logoImage||(cfg?.mediaType!=='video'?cfg?.mediaUrl:''));};
- mount();
+ const cacheKey="atyaf.intro.logo.v2"; let currentSrc="";
+ function cached(){try{return localStorage.getItem(cacheKey)||""}catch{return ""}}
+ function mount(){if(root||done)return;root=document.createElement('section');root.id='atyafIntroV12';root.className='atyaf-v193-splash';root.setAttribute('aria-hidden','true');root.innerHTML='<div class="v193-door v193-left"></div><div class="v193-door v193-right"></div><div class="v193-line"></div><div class="v193-brand"><div class="v193-mark"></div><div class="v193-name" aria-label="Atyaf">'+Array.from('Atyaf').map((c,i)=>'<span style="--i:'+i+'">'+c+'</span>').join('')+'</div></div>';document.body.append(root);const active=root;setTimeout(()=>{if(root===active)root.classList.add('ready')},850);setTimeout(()=>{if(root===active)finish()},5100);}
+ function finish(){if(done)return;done=true;window.atyafReleaseFirstPaint?.();if(root){root.classList.add('leaving');const active=root;setTimeout(()=>{active.remove();if(root===active)root=null},900)}}
+ function logo(src){if(typeof src!=='string'||!src.trim()||!root||done||src===currentSrc)return;currentSrc=src;const img=new Image();img.alt='';img.onload=()=>{if(root&&!done&&currentSrc===src)root.querySelector('.v193-mark').replaceChildren(img)};img.src=src;}
+ window.atyafApplyAdminIntroV12=function(raw){let cfg=raw;try{if(typeof cfg==='string')cfg=JSON.parse(cfg)}catch{cfg=null}const src=cfg?.logoImage||(cfg?.mediaType!=='video'?cfg?.mediaUrl:'')||'';if(typeof src==='string'&&src.trim()){try{localStorage.setItem(cacheKey,src)}catch{}logo(src);}};
+ mount();logo(cached());
+ window.addEventListener('pageshow',function(e){if(!e.persisted)return;root?.remove();root=null;done=false;currentSrc='';mount();logo(cached());});
 })();
 </script>
   <!-- Animates only the opening; it does not modify the header, cards, navigation or Supabase logic. -->

@@ -2661,24 +2661,28 @@ footer .atyaf-footer-social .atyaf-footer-social-link:focus-visible{outline:2px 
 </style>
 <style id="atyaf-v193-logo-splash">
 #atyafIntroV12.atyaf-v193-splash{position:fixed;inset:0;z-index:2147483646;display:grid;place-items:center;background:transparent!important;isolation:isolate;overflow:hidden;touch-action:none;direction:ltr}
-#atyafIntroV12 .v193-door{position:absolute;top:0;bottom:0;width:50.1%;background:#21190d;transition:transform .7s cubic-bezier(.65,0,.25,1);will-change:transform}
+#atyafIntroV12 .v193-door{position:absolute;top:0;bottom:0;width:50.1%;background:#21170c;transition:transform .85s cubic-bezier(.65,0,.25,1);will-change:transform}
 #atyafIntroV12 .v193-left{left:0}#atyafIntroV12 .v193-right{right:0}
 #atyafIntroV12 .v193-line{position:absolute;left:50%;top:0;bottom:0;width:1px;background:linear-gradient(transparent,#c99b51aa,transparent);opacity:0;transform:scaleY(.05);animation:atyafLine .65s .15s ease forwards}
-#atyafIntroV12 .v193-brand{position:relative;display:flex;flex-direction:column;align-items:center;gap:12px;opacity:0;transform:translateY(-2vh) scale(.94);transition:opacity .3s,transform .4s;direction:ltr}
-#atyafIntroV12 .v193-mark{position:relative;width:clamp(90px,30vw,140px);height:clamp(90px,30vw,140px);border-radius:22%;overflow:hidden;box-shadow:0 0 65px #d9a74235;display:grid;place-items:center;color:#f5d58a;font: bold 52px Georgia,serif}
-#atyafIntroV12 .v193-mark:not(:has(img)){box-shadow:none}
+#atyafIntroV12 .v193-brand{position:relative;display:flex;flex-direction:column;align-items:center;gap:16px;opacity:0;transform:translateY(-2vh) scale(.94);transition:opacity .3s,transform .4s;direction:ltr}
+#atyafIntroV12 .v193-mark{position:relative;width:clamp(110px,31vw,150px);height:clamp(110px,31vw,150px);border-radius:22%;overflow:hidden;box-shadow:0 0 65px #d9a74235;display:grid;place-items:center;color:#f5d58a;font: bold 52px Georgia,serif}
 #atyafIntroV12 .v193-mark img{display:block;width:100%;height:100%;object-fit:contain}
-#atyafIntroV12 .v193-name{display:flex;direction:ltr;justify-content:center;font:400 clamp(24px,6vw,32px) 'Times New Roman',Georgia,serif;letter-spacing:2px;color:#d5ad64;line-height:1.25}
-#atyafIntroV12 .v193-name span{opacity:0;display:inline-block;background:linear-gradient(110deg,#a67b38 15%,#fff2bd 48%,#c99b51 75%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
-#atyafIntroV12.ready .v193-name span{animation:atyafLetter .65s calc(.65s + var(--i)*.19s) both}
-@keyframes atyafLetter{0%{opacity:0;transform:translateY(5px);filter:blur(3px);background-position:100% 0}55%{opacity:1;filter:blur(0)}100%{opacity:1;transform:none;filter:none;background-position:0 0}}
+#atyafIntroV12 .v193-name{font: 400 clamp(22px,6vw,29px) Georgia,serif;letter-spacing:2px;color:#d5ad64;background:linear-gradient(110deg,#a67b38 25%,#fff2bd 48%,#a67b38 70%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;opacity:0}
 #atyafIntroV12.ready .v193-brand{opacity:1;transform:translateY(-2vh) scale(1)}
-
+#atyafIntroV12.ready .v193-name{opacity:1;animation:none}
 #atyafIntroV12.ready .v193-mark:after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,#fff8 50%,transparent 70%);transform:translateX(-120%);animation:atyafSweep .8s .2s forwards;pointer-events:none}
 #atyafIntroV12.leaving .v193-brand,#atyafIntroV12.leaving .v193-line{opacity:0;transition:opacity .12s;animation:none}
 #atyafIntroV12.leaving .v193-left{transform:translateX(-101%)}#atyafIntroV12.leaving .v193-right{transform:translateX(101%)}
 @keyframes atyafLine{to{opacity:.65;transform:scaleY(1)}}@keyframes atyafSweep{to{transform:translateX(120%)}}@keyframes atyafName{from{opacity:0;background-position:100% 0}to{opacity:1;background-position:0 0}}
 @media(prefers-reduced-motion:reduce){#atyafIntroV12 *{animation-duration:.01ms!important;animation-delay:0ms!important;transition-duration:.01ms!important}}
+
+#atyafIntroV12 .v193-mark{box-shadow:none}
+#atyafIntroV12 .v193-mark:empty{visibility:hidden}
+#atyafIntroV12 .v193-name{display:flex;gap:.025em;font:400 clamp(32px,8vw,46px) Georgia,serif;letter-spacing:.035em;background:none;-webkit-text-fill-color:initial;color:#e4bd75}
+#atyafIntroV12 .v193-name span{display:inline-block;opacity:0;background:linear-gradient(110deg,#b88a44 20%,#fff4cc 48%,#d4a75c 75%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+#atyafIntroV12.ready .v193-name span{animation:atyafLetter .65s cubic-bezier(.2,.7,.2,1) both,atyafGold 1.25s 2.65s ease both;animation-delay:calc(.65s + var(--i)*.28s),2.65s}
+@keyframes atyafLetter{from{opacity:0;transform:translateY(9px);clip-path:inset(0 100% 0 0)}to{opacity:1;transform:translateY(0);clip-path:inset(0)}}
+@keyframes atyafGold{from{background-position:100% 0}to{background-position:0 0}}
 </style>
 <style id="atyaf-v195-favorites-stock">
 #favoritesModal .v195-sold-out{background:#f7f7f7!important}
@@ -2718,17 +2722,15 @@ html body #topbar.topbar>span{
 </head>
 <body>
 <script>
-/* ATYAF cinematic split-door intro — 4 seconds */
+/* ATYAF six-second split-door intro */
 (function(){
- let root,done=false,configured=false,revision=0;
- const cacheKey='atyaf-intro-admin-logo-v2';
- function logo(src){if(!root||done)return;const rev=++revision;const mark=root.querySelector('.v193-mark');mark.replaceChildren();if(typeof src!=='string'||!src.trim())return;const img=new Image();img.alt='';img.onload=()=>{if(root&&!done&&rev===revision)mark.replaceChildren(img)};img.src=src;}
- function finish(){if(done)return;done=true;window.atyafReleaseFirstPaint?.();if(root){root.classList.add('leaving');setTimeout(()=>{root?.remove();root=null},700)}}
- function mount(){root=document.createElement('section');root.id='atyafIntroV12';root.className='atyaf-v193-splash';root.setAttribute('aria-hidden','true');root.innerHTML='<div class="v193-door v193-left"></div><div class="v193-door v193-right"></div><div class="v193-line"></div><div class="v193-brand"><div class="v193-mark"></div><div class="v193-name">'+Array.from('Atyaf',(c,i)=>'<span style="--i:'+i+'">'+c+'</span>').join('')+'</div></div>';document.body.append(root);try{logo(localStorage.getItem(cacheKey))}catch(e){}setTimeout(()=>root?.classList.add('ready'),650);setTimeout(finish,3300);}
- window.atyafApplyAdminIntroV12=function(raw){if(configured)return;configured=true;let cfg=raw;try{if(typeof cfg==='string')cfg=JSON.parse(cfg)}catch(e){cfg=null}const src=cfg?.logoImage||(cfg?.mediaType!=='video'?cfg?.mediaUrl:'')||'';try{if(src)localStorage.setItem(cacheKey,src);else localStorage.removeItem(cacheKey)}catch(e){}if(cfg?.enabled===false||cfg?.enabled==='false'){finish();return}logo(src);};
+ let root,done=false,configured=false;
+ function mount(){if(root||done)return;root=document.createElement('section');root.id='atyafIntroV12';root.className='atyaf-v193-splash';root.setAttribute('aria-hidden','true');root.innerHTML='<div class="v193-door v193-left"></div><div class="v193-door v193-right"></div><div class="v193-line"></div><div class="v193-brand"><div class="v193-mark"></div><div class="v193-name" aria-label="Atyaf">'+Array.from('Atyaf').map((c,i)=>'<span style="--i:'+i+'">'+c+'</span>').join('')+'</div></div>';document.body.append(root);setTimeout(()=>root?.classList.add('ready'),850);setTimeout(finish,5100);}
+ function finish(){if(done)return;done=true;window.atyafReleaseFirstPaint?.();if(root){root.classList.add('leaving');setTimeout(()=>{root?.remove();root=null},900)}}
+ function logo(src){if(typeof src!=='string'||!src.trim()||!root||done)return;const img=new Image();img.alt='';img.onload=()=>{if(root&&!done)root.querySelector('.v193-mark').replaceChildren(img)};img.src=src;}
+ window.atyafApplyAdminIntroV12=function(raw){if(done||configured)return;configured=true;let cfg=raw;try{if(typeof cfg==='string')cfg=JSON.parse(cfg)}catch{cfg=null}if(cfg?.enabled===false||cfg?.enabled==='false'){finish();return}logo(cfg?.logoImage||(cfg?.mediaType!=='video'?cfg?.mediaUrl:''));};
  mount();
 })();
-
 </script>
   <!-- Animates only the opening; it does not modify the header, cards, navigation or Supabase logic. -->
 

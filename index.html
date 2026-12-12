@@ -9217,6 +9217,17 @@ $('adLoad').onclick=async()=>{try{const db=await auth();const {data,error}=await
 $('adAdd').onclick=()=>row();$('adSave').onclick=async()=>{if(!loaded)return;const btn=$('adSave');btn.disabled=true;try{const db=await auth();const items=[...rows.children].map(r=>{const a={};r.querySelectorAll('[data-k]').forEach(i=>a[i.dataset.k]=i.tagName==='SELECT'?i.value==='true':i.value.trim());if(!a.image||!safe(a.image)|| (a.link&&!safe(a.link)))throw Error('تحقق من روابط الصور والإعلانات');return a});const value={items};const q=record?db.from('settings').update({value}).eq('id',record.id):db.from('settings').insert({key,value});const {data,error}=await q.select('id,value').single();if(error)throw error;record=data;render(value);status.textContent='تم الحفظ والنشر';window.atyafSyncAdminSettings?.()}catch(e){status.textContent='تعذر الحفظ: '+e.message}finally{btn.disabled=false}};
 })();
 </script>
+
+<style id="atyaf-circular-brand-reference">
+html body main#store #brands .brands{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;direction:rtl!important;gap:24px 10px!important;align-items:start!important;}
+html body main#store #brands .brands>.brand-card{display:flex!important;flex-direction:column!important;align-items:center!important;gap:7px!important;padding:0!important;margin:0!important;background:transparent!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;min-height:0!important;}
+html body main#store #brands .brands>.brand-card>.atyaf-brand-logo-tile{box-sizing:border-box!important;width:100%!important;max-width:112px!important;height:auto!important;min-height:0!important;aspect-ratio:1!important;border-radius:50%!important;border:2px solid #c9a34b!important;padding:3px!important;background:#fffdfa!important;overflow:hidden!important;display:flex!important;align-items:center!important;justify-content:center!important;box-shadow:0 5px 10px #b28b2920!important;}
+html body main#store #brands .brands>.brand-card>.atyaf-brand-logo-tile>.atyaf-brand-logo{display:block!important;width:100%!important;height:100%!important;max-height:none!important;max-width:100%!important;object-fit:contain!important;object-position:center!important;border-radius:50%!important;background:#fffdfa!important;}
+html body main#store #brands .brands>.brand-card>strong{font-family:Tajawal,Arial,sans-serif!important;font-size:14px!important;font-weight:700!important;line-height:1.35!important;color:#25231f!important;text-align:center!important;margin:0!important;min-height:0!important;}
+html body main#store #brands .brands>.brand-card>.atyaf-brand-caption{display:none!important;}
+@media(max-width:767px){html body main#store #brands.section{padding:16px 12px 22px!important;}html body main#store #brands>.section-head{margin-bottom:18px!important;}html body main#store #brands .brands{gap:22px 8px!important;}html body main#store #brands .brands>.brand-card>strong{font-size:12px!important;}html body main#store #brands .brands>.brand-card>.atyaf-brand-logo-tile{max-width:100px!important;}}
+@media(max-width:360px){html body main#store #brands .brands{gap:18px 5px!important;}html body main#store #brands .brands>.brand-card>strong{font-size:10px!important;}}
+</style>
 </body>
 </html>
 

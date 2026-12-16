@@ -9042,84 +9042,92 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&root.classList.cont
 <script id="atyaf-v191-footer-links-js">
 (function(){
  'use strict';
- const selector='footer.atyaf-v170-footer a';
  const $=id=>document.getElementById(id);
+ const titles={home:'الرئيسية',brands:'الفئات',products:'جميع المنتجات',offers:'العروض',contact:'اتصل بنا',support:'الدعم وخدمة العملاء',about:'من نحن',shipping:'الشحن والتوصيل',returns:'الاستبدال والاسترجاع',privacy:'سياسة الخصوصية',terms:'الشروط والأحكام',policies:'سياسات المتجر',branches:'فروعنا'};
+ const labels={'الرئيسية':'home','الفئات':'brands','جميع المنتجات':'products','العروض':'offers','اتصل بنا':'contact','تواصل معنا':'contact','الدعم':'support','من نحن':'about','فروعنا':'branches','الشحن والتوصيل':'shipping','الاستبدال والاسترجاع':'returns','سياسة الاسترجاع':'returns','السياسات':'policies','سياسة الخصوصية':'privacy','الشروط والأحكام':'terms','خدمة العملاء':'support'};
+ const page=document.createElement('main');page.id='atyafFooterPage';page.hidden=true;page.dir='rtl';page.innerHTML='<div class="afp-inner"><div class="afp-heading"><h1 id="afpTitle" tabindex="-1"></h1><button class="afp-back" type="button" aria-label="الرجوع إلى المتجر">رجوع <span aria-hidden="true">←</span></button></div><div id="afpContent"></div></div>';
+ $('store').after(page);
+ const content=$('afpContent'), heading=$('afpTitle'), originalTitle=document.title;
+ let active='',brand='',previousScroll=0;
+ const make=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e};
+ const norm=v=>String(v||'').trim().toLowerCase().replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/\s+/g,' ');
+ const general=()=>({...((typeof atyafGeneralSettings==='object'&&atyafGeneralSettings)||{}),...(window.ATYAF_ADMIN_SETTINGS?.general||{})});
+ const policies=()=>window.ATYAAF_POLICIES||window.ATYAF_ADMIN_SETTINGS?.policies||{};
+ const route=(key,b='')=>'#page/'+key+(b?'/'+encodeURIComponent(b):'');
+ function readRoute(){const m=location.hash.match(/^#page\/([a-z]+)(?:\/(.*))?$/);if(!m||!Object.hasOwn(titles,m[1])||m[1]==='home')return null;try{return {key:m[1],brand:decodeURIComponent(m[2]||'')}}catch{return null}}
  function closeLayers(){
-   try{if(typeof window.atyafCloseCartPage==='function')window.atyafCloseCartPage()}catch(e){console.warn('Cart close:',e)}
-   $('atyafCartPage')?.classList.remove('open');
-   document.body.classList.remove('atyaf-cart-page-open');
-   $('cartDrawer')?.classList.remove('open');
-   try{if(typeof window.closeFavorites==='function')window.closeFavorites()}catch(e){console.warn('Favorites close:',e)}
-   $('favoritesModal')?.classList.remove('open');
-   $('atyafAuthScreen')?.classList.remove('is-open');
-   document.body.style.overflow='';
+   try{window.atyafCloseCartPage?.()}catch(e){}
+   $('atyafCartPage')?.classList.remove('open');document.body.classList.remove('atyaf-cart-page-open');
+   $('cartDrawer')?.classList.remove('open');$('favoritesModal')?.classList.remove('open');$('infoModal')?.classList.remove('open');
+   $('atyafAuthScreen')?.classList.remove('is-open');document.body.style.overflow='';
  }
- function navigate(target){
-   closeLayers();
-   if(target==='home'){
-     const all=document.querySelector('#nav [data-atyaf-main-tab="all"]');
-     all?.click();
-     requestAnimationFrame(()=>window.scrollTo({top:0,behavior:'smooth'}));
+ function resetViews(){window.atyafCloseCuratedSection?.();window.atyafCloseBrandView?.();window.atyafCloseScentCatalog?.()}
+ function link(key,text,b=''){const a=make('a','afp-link',text);a.href=route(key,b);return a}
+ function panel(){const e=make('section','afp-panel');content.append(e);return e}
+ function paragraph(box,value){box.append(make('p','afp-prose',String(value||'').trim()||'لم تُضف تفاصيل هذه الصفحة بعد.'))}
+ const icons={phone:'<path d="M5 3h4l2 5-3 2a15 15 0 0 0 6 6l2-3 5 2v4c0 1-1 2-2 2A18 18 0 0 1 3 5c0-1 1-2 2-2z"/>',whatsapp:'<path d="M4 19l1-4a9 9 0 1 1 4 5z"/><path d="M9 8c-2 1 2 7 5 7l2-2-2-1-1 1-2-2 1-1z"/>',instagram:'<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5h.01"/>',email:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 6 9 7 9-7"/>'};
+ function safeURL(v){try{const u=new URL(String(v||'').trim());return ['https:','http:'].includes(u.protocol)?u.href:''}catch{return ''}}
+ function number(v){return String(v||'').replace(/[^\d+]/g,'').replace(/^00/,'+')}
+ function contacts(box){
+   const g=general(), phone=number(g.phone), wa=String(g.whatsapp||g.whatsapp_url||'').trim(), waNum=number(wa||phone), email=String(g.email||'').trim(), insta=safeURL(g.instagram||g.instagram_url||window.ATYAF_ADMIN_SETTINGS?.footer?.instagram);
+   let count=0;
+   const add=(type,title,detail,href)=>{if(!href)return;count++;const a=make('a','afp-contact');a.href=href;if(/^https?:/.test(href)){a.target='_blank';a.rel='noopener noreferrer'}const i=make('span','afp-icon '+type);i.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+icons[type]+'</svg>';const words=make('span','afp-contact-copy');words.append(make('strong','',title));const small=make('small','',detail);small.dir=(type==='phone'||type==='email'||type==='whatsapp')?'ltr':'rtl';words.append(small);a.append(i,words,make('span','afp-chevron','‹'));box.append(a)};
+   add('phone','اتصل بنا',phone,/^\+?\d{7,16}$/.test(phone)?'tel:'+phone:'');
+   const waHref=safeURL(wa)||(/^\+?\d{7,16}$/.test(waNum)?'https://wa.me/'+waNum.replace(/\D/g,''):'');
+   add('whatsapp','واتساب',/^\+?\d{7,16}$/.test(waNum)?waNum:'WhatsApp',waHref);
+   add('instagram','إنستغرام','تابعنا على إنستغرام',insta);
+   add('email','راسلنا',email,/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(email)?'mailto:'+email:'');
+   if(!count)paragraph(box,'وسائل التواصل غير مضافة حاليًا.');
+ }
+ function catalog(){
+   const list=Array.isArray(window.ATYAAF_LIVE_PRODUCTS)?window.ATYAAF_LIVE_PRODUCTS:[];
+   if(active==='brands'){
+     const grid=make('div','afp-brand-grid');const cards=[...document.querySelectorAll('#brands .brands > .brand-card')];
+     for(const card of cards){const title=card.querySelector('strong')?.textContent.trim();if(!title)continue;const a=link('products','',title);a.className='afp-brand';const img=card.querySelector('img');const tile=make('span','afp-brand-tile');if(img){const clone=img.cloneNode(true);clone.removeAttribute('id');tile.append(clone)}else tile.textContent=title;a.append(tile,make('strong','',title));grid.append(a)}
+     if(!grid.children.length)paragraph(content,'لا توجد فئات متاحة حاليًا.');else content.append(grid);
      return;
    }
-   if(target==='offers'){
-     const offers=document.querySelector('#nav [data-atyaf-main-tab="offers"],#nav [data-atyaf-main-tab="sale"]');
-     if(offers){offers.click();return;}
+   const grid=make('div','afp-product-grid');
+   const rows=list.filter(p=>(!brand||norm(p.brand)===norm(brand))&&(active!=='offers'||Number(p.old)>Number(p.price)));
+   for(const p of rows){
+     const item=make('article','afp-product');const photo=make('button','afp-photo');photo.type='button';photo.setAttribute('aria-label','عرض '+String(p.name||'منتج'));if(p.image){const img=make('img');img.src=p.image;img.alt=String(p.name||'');img.loading='lazy';photo.append(img)}else photo.textContent='✦';photo.onclick=()=>window.quickView?.(p.id);
+     const name=make('button','afp-name',String(p.name||'منتج'));name.type='button';name.onclick=()=>window.quickView?.(p.id);
+     const price=make('div','afp-price',String(p.price??0)+' ر.س');if(Number(p.old)>Number(p.price))price.append(make('del','',String(p.old)+' ر.س'));
+     const bag=make('button','afp-bag',p.stock!=null&&Number(p.stock)<=0?'نفدت الكمية':'أضف للسلة');bag.type='button';bag.disabled=p.stock!=null&&Number(p.stock)<=0;bag.onclick=()=>window.addCart?.(p.id);
+     item.append(photo,make('small','afp-brand-name',p.brand||''),name,price,bag);grid.append(item)
    }
-   const id=target==='brands'?'brands':'products';
-   const nav=document.querySelector('#nav [data-atyaf-main-tab="'+(target==='brands'?'brands':'all')+'"]');
-   if(nav)nav.click();
-   requestAnimationFrame(()=>$(id)?.scrollIntoView({block:'start',behavior:'smooth'}));
+   if(!rows.length)paragraph(content,'لا توجد منتجات في هذا القسم حاليًا.');else content.append(grid);
  }
- function info(title,body){
-   const modal=$('infoModal');
-   if(!modal)return;
-   $('infoModalTitle').textContent=title;
-   $('infoModalBody').replaceChildren();
-   const paragraph=document.createElement('p');paragraph.textContent=body;
-   $('infoModalBody').append(paragraph);
-   modal.classList.add('atyaf-v191-info-top','open');
+ function render(){
+   if(!active)return;heading.textContent=brand&&active==='products'?brand:titles[active];document.title=heading.textContent+' | أطياف';content.replaceChildren();
+   if(['brands','products','offers'].includes(active)){catalog();return}
+   const box=panel(),g=general(),p=policies();
+   if(active==='contact'||active==='support'){paragraph(box,active==='support'&&p.customerService?p.customerService:'للاستفسارات والمساعدة، تواصل معنا عبر الوسائل التالية:');contacts(box);return}
+   if(active==='about'){paragraph(box,p.about||g.about||g.about_us||window.ATYAF_ADMIN_SETTINGS?.footer?.description||document.querySelector('footer#contact .atyaf-v170-description')?.textContent);return}
+   if(active==='branches'){paragraph(box,g.address||g.location||g.branches||'لم تُضف عناوين الفروع بعد.');const a=link('contact','تواصل معنا');box.append(a);return}
+   if(active==='policies'){for(const k of ['shipping','returns','privacy','terms'])box.append(link(k,titles[k]));return}
+   paragraph(box,p[active]);box.append(link('contact','للاستفسار، تواصل معنا'));
  }
- function policy(key,title){
-   const settings=window.ATYAAF_POLICIES||window.ATYAF_ADMIN_SETTINGS?.policies||{};
-   const value=String(settings[key]||'').trim();
-   if(typeof window.atyafOpenPolicy==='function')window.atyafOpenPolicy(key,title);
-   else info(title,value||'لم تتم إضافة تفاصيل هذه السياسة بعد.');
-   $('infoModal')?.classList.add('atyaf-v191-info-top');
+ function syncRoute(){
+   const r=readRoute();
+   if(r){const was=active;active=r.key;brand=r.brand;if(!was){previousScroll=window.scrollY;closeLayers();resetViews()}page.hidden=false;document.body.classList.add('atyaf-footer-page-open');render();window.scrollTo({top:0,behavior:'instant'});heading.focus({preventScroll:true})}
+   else if(active){active='';brand='';page.hidden=true;document.body.classList.remove('atyaf-footer-page-open');document.title=originalTitle;window.scrollTo({top:previousScroll,behavior:'instant'})}
  }
- function contact(kind){
-   const settings=window.atyafGeneralSettings||window.ATYAF_ADMIN_SETTINGS?.general||{};
-   const phone=String(settings.phone||settings.whatsapp||'').trim();
-   const email=String(settings.email||'').trim();
-   const address=String(settings.address||settings.location||'').trim();
-   if(kind==='branches')info('فروعنا',address||'لم تُضف عناوين الفروع إلى إعدادات المتجر بعد.');
-   else if(kind==='about'){
-     const about=String(settings.about||settings.about_us||'').trim();
-     info('من نحن',about||'أطياف — عطور مختارة بعناية، لتصنع لحظات تبقى.');
-   } else info(kind==='support'?'الدعم وخدمة العملاء':'تواصل معنا',[
-     phone?'الهاتف / واتساب: '+phone:'',email?'البريد الإلكتروني: '+email:'',address?'العنوان: '+address:''
-   ].filter(Boolean).join('\n')||'يمكنك التواصل معنا عبر وسائل الاتصال المعلنة في المتجر.');
- }
- document.addEventListener('click',function(event){
-   const link=event.target instanceof Element?event.target.closest(selector):null;
-   if(!link)return;
-   const nav=link.dataset.footerNav;
-   if(nav){event.preventDefault();event.stopImmediatePropagation();navigate(nav);return;}
-   const label=(link.textContent||'').trim();
-   if(link.classList.contains('atyaf-footer-social-link'))return;
-   const action={
-     'اتصل بنا':()=>contact('contact'),'تواصل معنا':()=>contact('contact'),
-     'الدعم':()=>contact('support'),'من نحن':()=>contact('about'),
-     'فروعنا':()=>contact('branches'),
-     'الشحن والتوصيل':()=>policy('shipping','الشحن والتوصيل'),
-     'الاستبدال والاسترجاع':()=>policy('returns','الاستبدال والاسترجاع'),
-     'سياسة الاسترجاع':()=>policy('returns','سياسة الاسترجاع'),
-     'السياسات':()=>policy('returns','السياسات')
-   }[label];
-   if(!action)return;
-   event.preventDefault();event.stopImmediatePropagation();
-   try{action()}catch(error){console.error('Footer action failed:',error);info('معلومات المتجر','تعذر عرض المعلومات حاليًا. حاول مجددًا.');}
+ function navigate(key,b=''){if(key==='home'){closeLayers();resetViews();history.pushState(null,'',location.pathname+location.search);syncRoute();window.scrollTo({top:0,behavior:'smooth'});return}if(!Object.hasOwn(titles,key))return;if(location.hash!==route(key,b))history.pushState({atyafFooterPage:true},'',route(key,b));syncRoute()}
+ page.querySelector('.afp-back').onclick=()=>{if(history.state?.atyafFooterPage)history.back();else navigate('home')};
+ function footerKey(a){if(a.classList.contains('atyaf-footer-social-link'))return '';const nav=a.dataset.footerNav;if(nav&&titles[nav])return nav;const aria=a.getAttribute('aria-label');if(aria==='فروعنا')return 'branches';if(aria==='الهاتف'||aria==='البريد الإلكتروني')return 'contact';return labels[a.textContent.trim()]||({customerService:'support'}[a.dataset.policyKey])||a.dataset.policyKey||''}
+ function bindLinks(){document.querySelectorAll('footer.atyaf-v170-footer a').forEach(a=>{const k=footerKey(a);if(k&&titles[k]){const href=k==='home'?'#home':route(k);if(a.getAttribute('href')!==href)a.setAttribute('href',href)}})}
+ document.addEventListener('click',e=>{
+   if(!(e.target instanceof Element))return;
+   const a=e.target.closest('footer.atyaf-v170-footer a,#atyafFooterPage a[href^="#page/"]');
+   if(a){const k=a.closest('#atyafFooterPage')?a.getAttribute('href').split('/')[1]:footerKey(a);if(k&&titles[k]&&!e.metaKey&&!e.ctrlKey&&!e.shiftKey&&!e.altKey){e.preventDefault();e.stopImmediatePropagation();let b='';try{b=decodeURIComponent(a.getAttribute('href').split('/').slice(2).join('/'))}catch{}navigate(k,b);return}}
+   if(active&&e.target.closest('#nav a,#atyafMobileBottomNav a,#atyafRefMenuPanel [data-atyaf-main-tab]')){history.pushState(null,'',location.pathname+location.search);syncRoute()}
  },true);
+ window.addEventListener('popstate',syncRoute);window.addEventListener('hashchange',syncRoute);
+ document.addEventListener('atyaf:settings-applied',()=>{bindLinks();if(active)render()});
+ document.addEventListener('atyaf:contact-updated',()=>{if(['contact','support','branches'].includes(active))render()});
+ document.addEventListener('atyaf:brand-cards-rendered',()=>{if(['brands','products','offers'].includes(active))render()});
+ bindLinks();syncRoute();
  // Footer copies are created dynamically inside the cart. Delegate accordion clicks
  // so copied menus work without duplicating event handlers.
  document.addEventListener('click',function(event){
@@ -9134,6 +9142,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&root.classList.cont
    group.classList.toggle('open',open);
    content.hidden=!open;
  },true);
+
 })();
 </script>
 
@@ -9207,7 +9216,7 @@ function sync(){
  for(const [a,value,href,fallback] of [[p,phone,/^\+?\d{7,16}$/.test(number)?'tel:'+number:'','اتصل بنا'],[e,email,/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(email)?'mailto:'+email:'','البريد الإلكتروني']]){
  const label=href?value:fallback;
  if(a.querySelector('span').textContent!==label)a.querySelector('span').textContent=label;
- if(href){a.removeAttribute('onclick');if(a.getAttribute('href')!==href)a.setAttribute('href',href)}else{a.setAttribute('href','javascript:void(0)');a.setAttribute('onclick','showContactInfo()')}
+ a.removeAttribute('onclick');if(a.getAttribute('href')!=='#page/contact')a.setAttribute('href','#page/contact');
  }
  });
 }
@@ -9337,7 +9346,41 @@ html body main#store #brands .brands>.brand-card:hover>.atyaf-brand-logo-tile {
   box-shadow:0 0 5px rgba(205,164,65,.26),0 4px 10px rgba(201,163,75,.22),inset 0 0 3px rgba(225,189,95,.18)!important;
 }
 </style>
+<style id="atyaf-footer-pages">
+html body #atyafFooterPage[hidden]{display:none!important}
+html body.atyaf-footer-page-open #store,html body.atyaf-footer-page-open > footer#contact{display:none!important}
+html body #atyafFooterPage:not([hidden]){display:block!important;direction:rtl!important;text-align:right!important;background:#faf8f4;color:#302720;min-height:75vh;padding:26px 16px 110px;font-family:Tajawal,Arial,sans-serif!important}
+#atyafFooterPage .afp-inner{max-width:850px;margin:auto}
+#atyafFooterPage .afp-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 20px;padding:0 0 13px;border-bottom:1px solid #e4d7bf}
+#atyafFooterPage h1{font-size:clamp(25px,5vw,34px)!important;font-weight:800!important;line-height:1.4;margin:0;color:#302720;outline:none}
+#atyafFooterPage .afp-back{flex:none;border:1px solid #d4b67c;border-radius:8px;color:#6d512b;background:#fff;padding:8px 12px;font-size:14px}
+#atyafFooterPage .afp-panel{background:#fff;border:1px solid #e7ded1;border-radius:14px;padding:clamp(16px,4vw,28px);box-shadow:0 5px 20px #30272008}
+#atyafFooterPage .afp-prose{margin:0 0 14px;font-size:16px!important;font-weight:500;color:#61584e;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.95;text-align:right}
+#atyafFooterPage .afp-contact{display:flex;gap:12px;align-items:center;min-height:76px;padding:12px;margin-top:12px;border:1px solid #e8e0d5;border-radius:10px;background:#fff;text-decoration:none;color:#302720}
+#atyafFooterPage .afp-icon{width:43px;height:43px;flex:0 0 43px;display:grid;place-items:center;border-radius:10px;background:#f7edda;color:#a57d35}
+#atyafFooterPage .afp-icon.whatsapp{background:#e7f5ed;color:#248453}
+#atyafFooterPage .afp-icon.instagram{background:#f8eaf0;color:#a34370}
+#atyafFooterPage .afp-icon svg{width:21px;height:21px}
+#atyafFooterPage .afp-contact-copy{display:flex;flex:1;min-width:0;flex-direction:column;gap:3px;align-items:flex-start}
+#atyafFooterPage .afp-contact-copy strong{font-size:16px;font-weight:700}
+#atyafFooterPage .afp-contact-copy small{font-size:14px;color:#766a5e;overflow-wrap:anywhere;max-width:100%}
+#atyafFooterPage .afp-chevron{font-size:24px;color:#ad8d53}
+#atyafFooterPage .afp-link{display:block;color:#805d28;font-weight:700;text-decoration:none;padding:13px 0;border-bottom:1px solid #e8dfd1}
+#atyafFooterPage .afp-brand-grid,#atyafFooterPage .afp-product-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+#atyafFooterPage .afp-brand{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;text-decoration:none;color:#302720;font-size:14px}
+#atyafFooterPage .afp-brand-tile{display:grid;place-items:center;width:min(100%,110px);aspect-ratio:1;border:2px solid #c9a34b;border-radius:50%;overflow:hidden;background:#fff;box-shadow:0 0 6px #c9a34b40;padding:4px}
+#atyafFooterPage .afp-brand-tile img{width:100%;height:100%;object-fit:contain;border-radius:50%}
+#atyafFooterPage .afp-product{background:#fff;border:1px solid #e7ded1;border-radius:10px;padding:10px;min-width:0;display:flex;flex-direction:column;gap:6px}
+#atyafFooterPage .afp-photo{display:grid;place-items:center;width:100%;aspect-ratio:1;background:white;color:#b48b46}
+#atyafFooterPage .afp-photo img{width:100%;height:100%;object-fit:contain}
+#atyafFooterPage .afp-brand-name{font-size:12px;color:#766a5e}
+#atyafFooterPage .afp-name{font-weight:700;text-align:right;background:none;color:#302720;padding:0;font-size:15px}
+#atyafFooterPage .afp-price{color:#926a2d;font-weight:700;font-size:15px}
+#atyafFooterPage .afp-price del{color:#888;font-size:12px;margin-inline-start:6px}
+#atyafFooterPage .afp-bag{background:#302720;color:white;border-radius:7px;padding:9px;margin-top:auto;font-size:13px}
+#atyafFooterPage .afp-bag:disabled{opacity:.5}
+#atyafFooterPage :is(a,button):focus-visible{outline:2px solid #bc954f;outline-offset:3px}
+@media(max-width:600px){#atyafFooterPage .afp-product-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
 </body>
 </html>
-
-

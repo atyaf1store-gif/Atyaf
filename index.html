@@ -2846,10 +2846,21 @@ html body #topbar.topbar>span{
   <section id="atyafCartPage" aria-label="سلة التسوق"><div class="container">
 <div class="atyaf-cart-page-head"><div class="atyaf-cart-page-title"><span class="atyaf-cart-bag">▣</span><h2>سلة التسوق</h2></div><div class="atyaf-cart-head-actions"><b id="atyafCartPageCount">0 منتجات</b><button class="atyaf-cart-close" type="button" onclick="atyafCloseCartPage()" aria-label="إغلاق">×</button></div></div>
 <div class="atyaf-cart-layout"><div><div id="atyafCartPageItems" class="atyaf-cart-items"></div><button class="atyaf-clear-cart" type="button" onclick="atyafClearCart()">🗑 إفراغ السلة</button></div>
-<aside class="atyaf-order-summary"><h3>ملخص الطلب</h3><div class="atyaf-summary-line"><span>المجموع الفرعي</span><strong id="atyafCartSubtotal">0 ر.س</strong></div><div class="atyaf-summary-line"><span>التوصيل</span><span>يحدد حسب الموقع</span></div><div class="atyaf-summary-line atyaf-summary-total"><span>الإجمالي</span><strong id="atyafCartFinalTotal">0 ر.س</strong></div>
-<div class="atyaf-coupon-box"><div class="atyaf-coupon-title">كوبون الخصم</div><div class="atyaf-coupon-row"><input id="atyafCartCouponInput" class="atyaf-coupon-input" placeholder="أدخل كود الخصم"><button class="atyaf-coupon-apply" type="button" onclick="atyafApplyCartCoupon()">تطبيق</button></div><div id="atyafCartCouponMsg" class="atyaf-coupon-msg"></div></div><div id="atyafCartDiscountLine" class="atyaf-summary-line atyaf-discount-line"><span>الخصم</span><strong id="atyafCartDiscount">0 ر.س</strong></div><div class="atyaf-delivery-note">التالي: أدخل عنوان التوصيل</div><textarea id="atyafWhatsAppAddress" class="atyaf-address-box" placeholder="المدينة، الحي، الشارع..."></textarea>
-<div class="atyaf-method-title">طريقة الطلب</div><div class="atyaf-whatsapp-method"><span style="font-size:25px">◉</span><div><b>عبر واتساب</b><small>أرسل تفاصيل طلبك مباشرة لتأكيده مع فريقنا</small></div></div>
-<button class="atyaf-whatsapp-send" type="button" onclick="atyafSendCartDirectWhatsApp()">◉ إرسال الطلب عبر واتساب</button></aside></div></div><div id="atyafCartFooterMount" aria-label="معلومات المتجر وروابط التواصل"></div></section>
+<aside class="atyaf-order-summary" id="atyafOrderSummary"><h3>ملخص الطلب</h3>
+<div class="atyaf-summary-line"><span>المجموع الفرعي <span id="atyafSummaryCount"></span></span><strong id="atyafCartSubtotal">0 ر.س</strong></div>
+<div class="atyaf-summary-line"><span>التوصيل</span><span>يحدد حسب الموقع</span></div><div id="atyafCartDiscountLine" class="atyaf-summary-line atyaf-discount-line"><span>الخصم</span><strong id="atyafCartDiscount">0 ر.س</strong></div>
+<div class="atyaf-summary-line atyaf-summary-total"><span>الإجمالي</span><strong id="atyafCartFinalTotal">0 ر.س</strong></div>
+<div id="atyafCheckoutDetails" hidden>
+<div class="atyaf-coupon-box"><div class="atyaf-coupon-title">كوبون الخصم</div><div class="atyaf-coupon-row"><input id="atyafCartCouponInput" class="atyaf-coupon-input" placeholder="أدخل كود الخصم"><button class="atyaf-coupon-apply" type="button" onclick="atyafApplyCartCoupon()">تطبيق</button></div><div id="atyafCartCouponMsg" class="atyaf-coupon-msg"></div></div>
+<p class="atyaf-delivery-note" id="atyafDeliveryNote">الخطوة التالية: أدخل عنوان التوصيل</p>
+<label class="atyaf-checkout-label" for="atyafWhatsAppAddress">عنوان التوصيل</label>
+<div class="atyaf-checkout-address"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg><textarea id="atyafWhatsAppAddress" class="atyaf-address-box" placeholder="المدينة، الحي، الشارع..." aria-describedby="atyafDeliveryNote atyafAddressError" aria-required="true"></textarea></div>
+<p id="atyafAddressError" class="atyaf-address-error" role="alert" hidden></p>
+<div class="atyaf-method-title">طريقة الطلب</div><div class="atyaf-whatsapp-method"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 11.5a8.5 8.5 0 0 1-8.5 8.5 8.4 8.4 0 0 1-3.9-.95L4 20l1-4.05a8.5 8.5 0 1 1 15.5-4.45Z"/><path d="M9 8.5c.5 3.2 2.3 5 5.5 5.5l1-1.5-2-1-1 1a5 5 0 0 1-2.5-2.5l1-1-1-2Z"/></svg><div><b>عبر واتساب</b><small>أرسل تفاصيل طلبك مباشرة لتأكيده مع فريق أطياف</small></div><span class="atyaf-method-selected" aria-label="محدد"></span></div>
+<div class="atyaf-checkout-hint">سيتم تأكيد الطلب وتكلفة التوصيل مع فريق المتجر عبر واتساب.</div>
+</div>
+<button id="atyafCheckoutMain" class="atyaf-checkout-action atyaf-checkout-main" type="button" aria-controls="atyafCheckoutDetails" aria-expanded="false" onclick="atyafCartCheckoutAction()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 11.5a8.5 8.5 0 0 1-8.5 8.5 8.4 8.4 0 0 1-3.9-.95L4 20l1-4.05a8.5 8.5 0 1 1 15.5-4.45Z"/><path d="M9 8.5c.5 3.2 2.3 5 5.5 5.5l1-1.5-2-1-1 1a5 5 0 0 1-2.5-2.5l1-1-1-2Z"/></svg><span>إتمام الطلب</span></button></aside></div></div><div id="atyafCartFooterMount" aria-label="معلومات المتجر وروابط التواصل"></div>
+<div id="atyafCheckoutBar" class="atyaf-checkout-bar" hidden><div class="atyaf-checkout-bar-inner"><div class="atyaf-checkout-bar-total"><span id="atyafCheckoutBarCount">0 منتجات</span><strong id="atyafCheckoutBarTotal">0 ر.س</strong></div><button id="atyafCheckoutSticky" class="atyaf-checkout-action atyaf-checkout-sticky" type="button" aria-controls="atyafCheckoutDetails" aria-expanded="false" onclick="atyafCartCheckoutAction()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 11.5a8.5 8.5 0 0 1-8.5 8.5 8.4 8.4 0 0 1-3.9-.95L4 20l1-4.05a8.5 8.5 0 1 1 15.5-4.45Z"/><path d="M9 8.5c.5 3.2 2.3 5 5.5 5.5l1-1.5-2-1-1 1a5 5 0 0 1-2.5-2.5l1-1-1-2Z"/></svg><span>إتمام الطلب</span></button></div></div></section>
   <div class="modal" id="giftModal" onclick="if(event.target===this)closeGift()"><div class="modal-card"><button class="close" onclick="closeGift()">×</button><h2>جهّز هديتك</h2><p style="color:var(--muted)">أضف تغليفًا فاخرًا إلى سلتك، وسنجهزها بعناية.</p><div class="gift-options"><label class="brand-card" style="display:block;text-align:right;cursor:pointer"><input type="radio" name="wrap" value="25" checked /> تغليف أطياف الكريمي <b style="float:left">25 ر.س</b></label><label class="brand-card" style="display:block;text-align:right;cursor:pointer;margin-top:10px"><input type="radio" name="wrap" value="45" /> صندوق المناسبات الفاخر <b style="float:left">45 ر.س</b></label></div><button class="btn btn-primary" style="width:100%;margin-top:18px" onclick="addGift()">إضافة للسلة</button></div></div>
   
 
@@ -4420,7 +4431,7 @@ const cartProductView=x=>{
     image:p.image_url||p.image||p.img||x.image_url||x.image||x.img||''
   };
 };
- window.atyafOpenCartPage=function(){const page=document.getElementById('atyafCartPage');if(!page)return;window.atyafSyncCartFooter?.();document.getElementById('cartDrawer')?.classList.remove('open');page.classList.add('open');document.body.classList.add('atyaf-cart-page-open');renderAtyafCartPage();page.scrollTop=0};window.atyafCloseCartPage=function(){document.getElementById('atyafCartPage')?.classList.remove('open');document.body.classList.remove('atyaf-cart-page-open')};
+ window.atyafOpenCartPage=function(){const page=document.getElementById('atyafCartPage');if(!page)return;window.atyafSyncCartFooter?.();document.getElementById('cartDrawer')?.classList.remove('open');page.classList.add('open');document.body.classList.add('atyaf-cart-page-open');atyafSetCheckoutStep(false);renderAtyafCartPage();atyafMeasureCheckoutNav();page.scrollTop=0};window.atyafCloseCartPage=function(){atyafSetCheckoutStep(false);document.getElementById('atyafCartPage')?.classList.remove('open');document.body.classList.remove('atyaf-cart-page-open')};
  window.renderAtyafCartPage=function(){
   const box=document.getElementById('atyafCartPageItems');if(!box)return;
   // أصلح بيانات العناصر القديمة المحفوظة قبل إضافة snapshot للمنتج.
@@ -4443,7 +4454,8 @@ const cartProductView=x=>{
   const sub=typeof cartTotal==='function'?cartTotal():0,fin=typeof checkoutPayable==='function'?checkoutPayable():sub;
   const discount=Math.max(0,sub-fin);
   const a=document.getElementById('atyafCartSubtotal'),b=document.getElementById('atyafCartFinalTotal'),dl=document.getElementById('atyafCartDiscountLine'),dv=document.getElementById('atyafCartDiscount');
-  if(a)a.textContent=money(sub);if(b)b.textContent=money(fin);if(dv)dv.textContent='- '+money(discount);if(dl)dl.classList.toggle('show',discount>0)
+  if(a)a.textContent=money(sub);if(b)b.textContent=money(fin);if(dv)dv.textContent='- '+money(discount);if(dl)dl.classList.toggle('show',discount>0);
+  atyafUpdateCheckoutBar(count,fin);
  };
  window.atyafCartPageQty=async function(id,d){const x=state.cart.find(v=>String(v.id)===String(id));if(!x)return;const n=(Number(x.qty)||1)+d;if(n<=0)return atyafCartPageRemove(id);x.qty=n;save();renderCart();renderAtyafCartPage();if(window.atyafDb){try{await syncCartItem(x)}catch(e){console.warn(e)}}};
  window.atyafCartPageRemove=async function(id){const x=state.cart.find(v=>String(v.id)===String(id));state.cart=state.cart.filter(v=>String(v.id)!==String(id));save();renderCart();renderAtyafCartPage();if(window.atyafDb&&x){try{await window.atyafDb.from('cart_items').delete().eq('session_id',cartSessionId()).eq('product_id',String(id))}catch(e){console.warn(e)}}};
@@ -9427,6 +9439,109 @@ html body article[data-product-id] button.favorite.favorite.on svg,html body art
 
 @keyframes atyafHeartGoldGlow{0%,100%{filter:drop-shadow(0 0 2px #d4af3766)}50%{filter:brightness(1.2) drop-shadow(0 0 4px #eac66cbb)}}
 </style>
+<style id="atyaf-two-stage-checkout-css">
+html body #atyafCartPage{--atyaf-checkout-nav-height:0px;--atyaf-checkout-bar-height:76px;font-family:Tajawal,Arial,sans-serif}
+html body #atyafCartPage .atyaf-order-summary{direction:rtl;text-align:right;border:1px solid #e3ded5;border-radius:16px;background:#fff;padding:clamp(17px,4vw,25px);box-shadow:0 3px 12px #30272009}
+#atyafCartPage .atyaf-order-summary h3{color:#302720;font-weight:800;font-size:20px;margin-bottom:15px}
+#atyafCartPage .atyaf-summary-line{font-size:15px;color:#716c65;align-items:center}
+#atyafCartPage .atyaf-summary-total{color:#302720;font-size:19px;border-color:#e9e2d8}
+#atyafCartPage .atyaf-summary-total strong{color:#a77c29}
+#atyafCartPage #atyafCheckoutDetails[hidden],#atyafCartPage #atyafCheckoutBar[hidden],#atyafCartPage #atyafAddressError[hidden]{display:none!important}
+#atyafCartPage #atyafCheckoutDetails:not([hidden]){display:block;animation:atyafCheckoutReveal .28s ease-out}
+@keyframes atyafCheckoutReveal{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:translateY(0)}}
+#atyafCartPage .atyaf-checkout-label{display:block;font-weight:700;font-size:14px;color:#51483d;margin:12px 0 7px}
+#atyafCartPage .atyaf-checkout-address{position:relative}
+#atyafCartPage .atyaf-checkout-address svg{position:absolute;top:15px;right:12px;height:20px;width:20px;color:#9b8156;pointer-events:none}
+#atyafCartPage .atyaf-address-box{padding:13px 40px 13px 12px;min-height:82px;resize:vertical;font:inherit;color:#302720;border:1px solid #e1dbcf;border-radius:10px;text-align:right;direction:rtl}
+#atyafCartPage .atyaf-delivery-note{font-size:13px;line-height:1.7;color:#8a8072;margin-top:16px}
+#atyafCartPage .atyaf-method-title{font-size:14px;color:#51483d}
+#atyafCartPage .atyaf-whatsapp-method{border-color:#b7dfc8;background:#eef8f1;color:#176d45;border-radius:10px;padding:14px;gap:11px}
+#atyafCartPage .atyaf-whatsapp-method svg{width:26px;height:26px;flex:none}
+#atyafCartPage .atyaf-whatsapp-method b{font-size:14px}
+#atyafCartPage .atyaf-whatsapp-method small{font-size:12px;line-height:1.6;color:#507360}
+#atyafCartPage .atyaf-method-selected{margin-inline-start:auto;width:17px;height:17px;flex:none;border-radius:50%;border:1px solid #238b55;background:#238b55;box-shadow:inset 0 0 0 3px #eef8f1}
+#atyafCartPage .atyaf-checkout-hint{margin-top:12px;padding:11px 12px;font-size:12px;line-height:1.7;color:#716c65;border:1px solid #e9e2d8;border-radius:10px;background:#faf8f4}
+#atyafCartPage .atyaf-address-error{font-size:13px;color:#a43a2d;margin:5px 0 0}
+#atyafCartPage .atyaf-address-box[aria-invalid=true]{border-color:#a43a2d}
+html body #atyafCartPage button.atyaf-checkout-action{display:flex;align-items:center;justify-content:center;gap:7px;min-height:49px;border:0;border-radius:10px;background:#b48b37;color:white;font:800 15px/1.35 Tajawal,Arial,sans-serif;padding:10px 14px;cursor:pointer;transition:background .22s ease,box-shadow .22s ease;box-shadow:0 3px 9px #ad87352a;text-align:center}
+html body #atyafCartPage button.atyaf-checkout-action:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
+#atyafCartPage .atyaf-checkout-action svg{display:none;flex:none;width:21px;height:21px}
+html body #atyafCartPage.atyaf-checkout-expanded button.atyaf-checkout-action{background:#168b49;box-shadow:0 3px 9px #168b4926}
+#atyafCartPage.atyaf-checkout-expanded .atyaf-checkout-action svg{display:block}
+#atyafCartPage .atyaf-checkout-main{width:100%;margin-top:17px}
+#atyafCartPage button.atyaf-checkout-action:focus-visible{outline:2px solid #302720;outline-offset:3px}
+#atyafCartPage .atyaf-checkout-bar{position:fixed;left:0;right:0;bottom:var(--atyaf-checkout-nav-height);z-index:10055;background:#fff;border-top:1px solid #e6e1d7;box-shadow:0 -5px 18px #3027200b;direction:rtl}
+#atyafCartPage .atyaf-checkout-bar-inner{max-width:1100px;margin:auto;padding:10px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+#atyafCartPage .atyaf-checkout-bar-total{display:flex;flex-direction:column;align-items:flex-start;min-width:0;gap:2px}
+#atyafCartPage .atyaf-checkout-bar-total span{color:#8a8072;font-size:12px;line-height:1.4}
+#atyafCartPage .atyaf-checkout-bar-total strong{font-size:19px;color:#302720;white-space:nowrap}
+#atyafCartPage .atyaf-checkout-sticky{max-width:66%;min-width:128px}
+html body.atyaf-cart-page-open #atyafCartPage.atyaf-checkout-has-items{padding-bottom:calc(var(--atyaf-checkout-nav-height) + var(--atyaf-checkout-bar-height) + 25px)!important;scroll-padding-bottom:calc(var(--atyaf-checkout-nav-height) + var(--atyaf-checkout-bar-height) + 18px)!important}
+@media(max-width:767px){#atyafCartPage .atyaf-checkout-bar-inner{padding:9px 13px}html body #atyafCartPage button.atyaf-checkout-action{font-size:14px}#atyafCartPage .atyaf-checkout-sticky{min-width:115px}}
+@media(prefers-reduced-motion:reduce){#atyafCartPage #atyafCheckoutDetails:not([hidden]){animation:none}html body #atyafCartPage button.atyaf-checkout-action{transition:none}}
+</style>
+<script id="atyaf-two-stage-checkout-js">
+(function(){
+ const $=id=>document.getElementById(id);
+ const buttons=()=>[$('atyafCheckoutMain'),$('atyafCheckoutSticky')].filter(Boolean);
+ let expanded=false;
+ window.atyafSetCheckoutStep=function(next){
+  expanded=!!next;
+  const page=$('atyafCartPage'),details=$('atyafCheckoutDetails'),error=$('atyafAddressError');
+  if(page)page.classList.toggle('atyaf-checkout-expanded',expanded);
+  if(details)details.hidden=!expanded;
+  if(error){error.hidden=true;error.textContent=''}
+  $('atyafWhatsAppAddress')?.removeAttribute('aria-invalid');
+  buttons().forEach(btn=>{
+   btn.setAttribute('aria-expanded',String(expanded));
+   btn.querySelector('span').textContent=expanded?'إرسال الطلب عبر واتساب':'إتمام الطلب';
+  });
+ };
+ window.atyafUpdateCheckoutBar=function(count,total){
+  const page=$('atyafCartPage'),bar=$('atyafCheckoutBar'),ce=$('atyafCheckoutBarCount'),te=$('atyafCheckoutBarTotal'),sc=$('atyafSummaryCount');
+  const empty=!(count>0);
+  if(empty&&expanded)atyafSetCheckoutStep(false);
+  if(ce)ce.textContent=count+' '+(count===1?'منتج':'منتجات');
+  if(te)te.textContent=money(total);
+  if(sc)sc.textContent='('+count+')';
+  if(bar)bar.hidden=empty;
+  if(page)page.classList.toggle('atyaf-checkout-has-items',!empty);
+  buttons().forEach(btn=>btn.disabled=empty);
+ };
+ window.atyafMeasureCheckoutNav=function(){
+  const page=$('atyafCartPage'),nav=$('atyafMobileBottomNav'),bar=$('atyafCheckoutBar');
+  if(!page)return;
+  const navHeight=nav&&getComputedStyle(nav).display!=='none'?nav.getBoundingClientRect().height:0;
+  page.style.setProperty('--atyaf-checkout-nav-height',Math.ceil(navHeight)+'px');
+  if(bar&&!bar.hidden&&bar.offsetHeight)page.style.setProperty('--atyaf-checkout-bar-height',Math.ceil(bar.offsetHeight)+'px');
+ };
+ window.atyafCartCheckoutAction=function(){
+  if(!state.cart?.length)return;
+  const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(!expanded){
+   atyafSetCheckoutStep(true);
+   requestAnimationFrame(()=>{
+    $('atyafOrderSummary')?.scrollIntoView({behavior:reduced?'auto':'smooth',block:'start'});
+   });
+   return;
+  }
+  const address=$('atyafWhatsAppAddress'),error=$('atyafAddressError');
+  if(!String(address?.value||'').trim()){
+   if(error){error.textContent='يرجى إدخال عنوان التوصيل قبل إرسال الطلب.';error.hidden=false}
+   if(address){address.setAttribute('aria-invalid','true');address.focus();address.scrollIntoView({behavior:reduced?'auto':'smooth',block:'center'})}
+   return;
+  }
+  window.atyafSendCartDirectWhatsApp();
+ };
+ function init(){
+  $('atyafWhatsAppAddress')?.addEventListener('input',()=>{const e=$('atyafAddressError');if(e)e.hidden=true;$('atyafWhatsAppAddress')?.removeAttribute('aria-invalid')});
+  if(typeof ResizeObserver==='function'){const observer=new ResizeObserver(atyafMeasureCheckoutNav);for(const id of ['atyafMobileBottomNav','atyafCheckoutBar']){const el=$(id);if(el)observer.observe(el)}}
+  window.addEventListener('resize',atyafMeasureCheckoutNav);
+  atyafMeasureCheckoutNav();
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
+})();
+</script>
 </body>
 </html>
 

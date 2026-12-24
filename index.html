@@ -7397,7 +7397,7 @@ html body .atyaf-v88-bag{display:none!important}
    card.querySelectorAll(':scope > .atyaf-v88-bag, :scope > .atyaf-v89-bag').forEach(el=>el.remove());
    let bag=info.querySelector(':scope > .atyaf-v89-bag');
    if(soldOut){bag?.remove();return;}
-   if(!bag){bag=document.createElement('button');bag.type='button';bag.className='atyaf-v89-bag';bag.innerHTML=icon;info.appendChild(bag);}
+   if(!bag){bag=document.createElement('button');bag.type='button';bag.className='atyaf-v89-bag';bag.innerHTML=icon+'<span>إضافة</span>';info.appendChild(bag);}
    bag.dataset.cartProductId=id;
    bag.setAttribute('aria-label','إضافة إلى السلة');bag.title='إضافة إلى السلة';
   });
@@ -9389,6 +9389,24 @@ html body #atyafFooterPage:not([hidden]){display:block!important;direction:rtl!i
 #atyafIntroV12.atyaf-v193-splash .v193-name img{display:block;width:100%;height:auto;max-width:none;}
 #atyafIntroV12.atyaf-v193-splash.ready .v193-name span{animation:atyafLetter .65s cubic-bezier(.2,.7,.2,1) both,atyafReferenceGold .65s ease both;animation-delay:calc(.65s + var(--i)*.28s),calc(2.55s + var(--i)*.12s);}
 @keyframes atyafReferenceGold{0%,100%{filter:brightness(1)}50%{filter:brightness(1.48) drop-shadow(0 0 3px #ffdc85aa)}}
+</style>
+
+<style id="atyaf-white-gold-cart-button">
+html body .product[data-product-id]>.product-info>.atyaf-v89-bag {
+ position:relative!important; inset:auto!important; display:flex!important; align-items:center!important; justify-content:center!important; gap:8px!important; direction:rtl!important;
+ width:100%!important; max-width:none!important; min-width:0!important; height:40px!important; min-height:40px!important; margin:8px 0 0!important; padding:6px 8px!important;
+ background:#fff!important; color:#171717!important; border:1px solid #222!important; border-radius:6px!important; font-family:inherit!important; font-size:14px!important; font-weight:700!important;
+ box-shadow:0 0 5px #c5a04a40!important; animation:atyafCartGoldGlow 3s ease-in-out infinite; overflow:hidden!important;
+}
+html body .product[data-product-id]>.product-info>.atyaf-v89-bag svg{width:20px!important;height:20px!important;max-width:20px!important;flex:none!important;}
+html body .product[data-product-id]>.product-info>.atyaf-v89-bag span{color:inherit!important;line-height:1.3!important;}
+html body .product[data-product-id]>.product-info:has(>.atyaf-v89-bag){padding-bottom:10px!important;}
+html body .product[data-product-id]>.product-info:has(>.atyaf-v89-bag)>.price{padding-left:0!important;min-height:0!important;}
+html[data-atyaf-cart="hide"] body .product[data-product-id]>.product-info>.atyaf-v89-bag{display:none!important;}
+html body .product[data-product-id]>.product-info>.atyaf-v89-bag:disabled{animation:none!important;opacity:.45!important;}
+html body .product[data-product-id]>.product-info>.atyaf-v89-bag:active{background:#faf5e8!important;}
+@keyframes atyafCartGoldGlow{0%,100%{filter:drop-shadow(0 0 1px #c5a04a35)}50%{filter:drop-shadow(0 0 3px #d8b65e90)}}
+@media(prefers-reduced-motion:reduce){html body .product[data-product-id]>.product-info>.atyaf-v89-bag{animation:none!important;}}
 </style>
 </body>
 </html>

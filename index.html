@@ -8759,4 +8759,158 @@ html body button.styaf-v2-up svg,html body button.styaf-v2-up svg path{stroke:#4
 html body button.styaf-v2-up::before,html body button.styaf-v2-up::after{content:none!important;display:none!important;animation:none!important}
 @media(max-width:600px){footer.atyaf-v170-footer{padding-top:30px!important}footer.atyaf-v170-footer .atyaf-v170-brand-area{margin-bottom:22px}footer.atyaf-v170-footer .atyaf-v170-contact-row{gap:12px}footer.atyaf-v170-footer .atyaf-v170-contact-row a{font-size:12px!important}footer.atyaf-v170-footer .atyaf-v170-group-toggle{font-size:19px}}
 </style>
-<script id="atyaf-v170-foo
+<script id="atyaf-v170-footer-accordion">
+(function(){'use strict';
+var footer=document.querySelector('footer.atyaf-v170-footer');if(!footer)return;
+footer.querySelectorAll('.atyaf-v170-group-toggle').forEach(function(button){button.addEventListener('click',function(){var group=button.closest('.atyaf-v170-group');var content=document.getElementById(button.getAttribute('aria-controls'));if(!group||!content)return;var expanded=button.getAttribute('aria-expanded')==='true';button.setAttribute('aria-expanded',String(!expanded));group.classList.toggle('open',!expanded);content.hidden=expanded;});});
+footer.querySelectorAll('[data-footer-nav]').forEach(function(link){link.addEventListener('click',function(event){var target=link.getAttribute('data-footer-nav');if(target==='home'){event.preventDefault();if(typeof window.atyafCloseCartPage==='function')window.atyafCloseCartPage();window.scrollTo({top:0,behavior:'smooth'});return;}if(typeof window.atyafCloseCartPage==='function')window.atyafCloseCartPage();});});
+})();
+</script>
+
+<!-- V184: compact Arabic mobile navigation matching the supplied reference -->
+<style id="atyaf-v184-compact-arabic-bottom-navigation">
+@media (max-width:767px) {
+  html body #atyafMobileBottomNav.atyaf-mobile-bottom-nav {
+    height:calc(64px + env(safe-area-inset-bottom,0px))!important;
+    min-height:0!important;
+    padding:3px 4px calc(5px + env(safe-area-inset-bottom,0px))!important;
+    direction:ltr!important;
+    grid-template-columns:repeat(5,minmax(0,1fr))!important;
+    align-items:center!important;
+    background:rgba(255,255,255,.97)!important;
+    border-top:1px solid #e7e4df!important;
+    box-shadow:0 -2px 8px rgba(0,0,0,.035)!important;
+    -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
+  }
+  html body #atyafMobileBottomNav .atyaf-bottom-tab {
+    box-sizing:border-box!important;
+    height:54px!important;min-height:0!important;
+    gap:3px!important;padding:2px 0!important;
+    justify-content:center!important;
+    color:#777571!important;
+    -webkit-tap-highlight-color:transparent;
+  }
+  html body #atyafMobileBottomNav .atyaf-bottom-tab > svg {
+    width:23px!important;height:23px!important;
+    stroke-width:1.8!important;
+    stroke-linecap:round!important;stroke-linejoin:round!important;
+    flex-shrink:0!important;
+  }
+  html body #atyafMobileBottomNav .atyaf-bottom-tab > span:not(.atyaf-v132-cart-badge) {
+    font-family:"Tajawal", Arial, sans-serif !important;
+    font-size:10px!important;line-height:1.2!important;
+    font-weight:600!important;
+    letter-spacing:0!important;
+    white-space:nowrap!important;
+  }
+  html body #atyafMobileBottomNav .atyaf-bottom-tab.active {color:#d3a52d!important}
+  html body #atyafMobileBottomNav .atyaf-bottom-tab.active::before {
+    top:-3px!important;width:43px!important;height:2px!important;
+  }
+  html body #atyafMobileBottomNav .atyaf-bottom-tab[data-atyaf-tab="trending"] {
+    gap:1px!important;
+  }
+  html body #atyafMobileBottomNav .atyaf-bottom-tab[data-atyaf-tab="trending"] > svg {
+    width:39px!important;height:39px!important;
+    padding:10px!important;
+    border-radius:50%!important;
+    background:#1b1b1b!important;
+    stroke:#e4b644!important;color:#e4b644!important;
+    box-shadow:0 2px 5px rgba(0,0,0,.10)!important;
+    transform-origin:50% 50%;
+  }
+  html body #atyafMobileBottomNav .atyaf-bottom-tab[data-atyaf-tab="trending"] > span {
+    margin-top:0!important;
+  }
+  html body #atyafMobileBottomNav .atyaf-bottom-tab[data-atyaf-tab="trending"].atyaf-v184-rotate > svg {
+    animation:atyaf-v184-trending-spin .85s cubic-bezier(.25,.7,.2,1) both!important;
+  }
+  html body #atyafMobileBottomNav .atyaf-bottom-tab[data-atyaf-tab="cart"] .atyaf-v132-cart-badge {
+    top:0!important;left:calc(50% + 7px)!important;
+    min-width:16px!important;height:16px!important;
+  }
+}
+@keyframes atyaf-v184-trending-spin {
+  0%{transform:rotate(-40deg) scale(.92)}
+  70%{transform:rotate(370deg) scale(1.05)}
+  100%{transform:rotate(360deg) scale(1)}
+}
+@media(prefers-reduced-motion:reduce){
+  html body #atyafMobileBottomNav .atyaf-bottom-tab[data-atyaf-tab="trending"].atyaf-v184-rotate > svg {animation:none!important}
+}
+</style>
+<script id="atyaf-v184-trending-interaction">
+(()=>{
+  'use strict';
+  const nav=document.getElementById('atyafMobileBottomNav');
+  const trending=nav?.querySelector('[data-atyaf-tab="trending"]');
+  if(!trending)return;
+  trending.addEventListener('click',()=>{
+    trending.classList.remove('atyaf-v184-rotate');
+    if(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)return;
+    void trending.offsetWidth;
+    trending.classList.add('atyaf-v184-rotate');
+  });
+  trending.addEventListener('animationend',event=>{
+    if(event.animationName==='atyaf-v184-trending-spin')trending.classList.remove('atyaf-v184-rotate');
+  });
+})();
+</script>
+
+
+<!-- V185: customer authentication, backed by the existing Supabase Auth project. -->
+<style id="atyaf-v185-auth-style">
+#atyafAuthScreen{position:fixed;inset:0;z-index:214748310;background:#fff;overflow-y:auto;overscroll-behavior:contain;display:none;color:#302c2a;font-family:"Tajawal", Arial, sans-serif}
+#atyafAuthScreen.is-open{display:block}
+#atyafAuthScreen *{box-sizing:border-box}
+#atyafAuthScreen .auth-wrap{width:min(440px,100%);margin:auto;padding:calc(42px + env(safe-area-inset-top,0px)) 24px calc(38px + env(safe-area-inset-bottom,0px))}
+#atyafAuthScreen .auth-head{text-align:center;margin:0 auto 29px}
+#atyafAuthScreen .auth-logo{display:block;max-height:72px;max-width:100px;object-fit:contain;margin:0 auto 10px}
+#atyafAuthScreen .auth-brand{font-size:23px;font-weight:750;letter-spacing:.6px;margin:0}
+#atyafAuthScreen .auth-caption{font-size:13px;color:#8b929c;margin:12px 0 0}
+#atyafAuthScreen .auth-switch{display:grid;grid-template-columns:1fr 1fr;gap:5px;padding:5px;background:#f3f5f8;border:1px solid #e5e8ef;border-radius:15px;margin-bottom:21px}
+#atyafAuthScreen .auth-switch button{border:0;background:transparent;border-radius:11px;min-height:42px;color:#6f7785;font:inherit;font-size:13px;cursor:pointer}
+#atyafAuthScreen .auth-switch button[aria-selected=true]{background:#e8ab0a;color:#32240c;font-weight:700;box-shadow:0 2px 7px #d7a31a30}
+#atyafAuthScreen .auth-panel{border:1px solid #edf0f4;border-radius:20px;padding:20px 18px;box-shadow:0 7px 35px #1a26300a}
+#atyafAuthScreen .auth-field{display:block;margin:0 0 15px}
+#atyafAuthScreen .auth-field>span{display:block;margin:0 0 8px;font-size:12px;color:#6e7685;font-weight:600}
+#atyafAuthScreen .auth-field input,#atyafAuthScreen .auth-field select{width:100%;min-height:47px;border:1px solid #e0e5ed;border-radius:12px;padding:11px 13px;background:white;font:inherit;font-size:14px;color:#252b33;outline:none;direction:rtl}
+#atyafAuthScreen .auth-field input:focus,#atyafAuthScreen .auth-field select:focus{border-color:#d8a313;box-shadow:0 0 0 3px #e8ab0a18}
+#atyafAuthScreen .auth-primary{width:100%;border:0;border-radius:12px;min-height:48px;background:#e9ad0c;color:#33270d;font:inherit;font-size:14px;font-weight:750;cursor:pointer;margin-top:8px}
+#atyafAuthScreen button:disabled{opacity:.6;cursor:wait}
+#atyafAuthScreen .auth-subaction{border:0;background:none;color:#ad821c;font:inherit;font-size:12px;padding:8px 0;cursor:pointer}
+#atyafAuthScreen .auth-inline{text-align:center;font-size:12px;color:#818994;margin-top:14px}
+#atyafAuthScreen .auth-back{display:block;margin:24px auto 0;border:0;background:none;color:#828a96;font:inherit;font-size:13px;cursor:pointer}
+#atyafAuthScreen .auth-error{font-size:12px;line-height:1.8;padding:9px 11px;margin:12px 0;border-radius:9px;background:#fff4ef;color:#a34225}
+#atyafAuthScreen .auth-error.ok{background:#eff9f1;color:#287347}
+#atyafAuthScreen [hidden]{display:none!important}
+@media(max-width:360px){#atyafAuthScreen .auth-wrap{padding-left:14px;padding-right:14px}}
+</style>
+<section id="atyafAuthScreen" role="dialog" aria-modal="true" aria-label="حساب العميل" dir="rtl">
+ <div class="auth-wrap">
+  <header class="auth-head"><img id="atyafAuthLogo" class="auth-logo" alt="شعار أطياف" hidden><h1 class="auth-brand">ATYAF | أطياف</h1><p class="auth-caption" id="atyafAuthCaption">ادخل إلى ملفك الشخصي</p></header>
+  <div class="auth-switch" role="tablist" aria-label="نوع الحساب"><button type="button" data-auth-tab="login" role="tab" aria-selected="true">تسجيل الدخول</button><button type="button" data-auth-tab="signup" role="tab" aria-selected="false">حساب جديد</button></div>
+  <div class="auth-panel">
+   <form id="atyafLoginForm" autocomplete="on">
+    <label class="auth-field"><span>رقم الهاتف</span><input name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="مثال: +9677XXXXXXXX" required></label>
+    
+    <button class="auth-primary" type="submit">تسجيل الدخول</button>
+    <div class="auth-inline">ليس لديك حساب؟ <button class="auth-subaction" type="button" data-auth-goto="signup">سجّل الآن</button></div>
+   </form>
+   <form id="atyafSignupForm" hidden autocomplete="on">
+    <label class="auth-field"><span>الاسم الكامل</span><input name="full_name" autocomplete="name" maxlength="120" minlength="3" required placeholder="أدخل اسمك الكامل"></label>
+    <label class="auth-field"><span>رقم الهاتف</span><input name="phone" type="tel" autocomplete="tel" inputmode="tel" required placeholder="مثال: +9677XXXXXXXX"></label>
+    <label class="auth-field"><span>المدينة</span><input name="city" maxlength="100" required placeholder="أدخل مدينتك"></label>
+    <label class="auth-field"><span>العنوان التفصيلي</span><input name="address" maxlength="300" required placeholder="الحي، الشارع، أقرب معلم"></label>
+    <button class="auth-primary" type="submit">إنشاء الحساب</button>
+    <div class="auth-inline">لديك حساب بالفعل؟ <button class="auth-subaction" type="button" data-auth-goto="login">سجّل دخولك</button></div>
+   </form>
+   <form id="atyafRecoveryForm" hidden>
+    <p style="font-size:13px;color:#707987;line-height:1.8">يمكنك إنشاء ملف جديد على هذا الجهاز عند الحاجة.</p>
+    <label class="auth-field"><span>رقم الهاتف</span><input name="phone" type="tel" autocomplete="tel" required placeholder="+9677XXXXXXXX"></label>
+    <button class="auth-primary" type="submit">متابعة</button>
+    <button class="auth-subaction" type="button" data-auth-goto="login">العودة لتسجيل الدخول</button>
+   </form>
+   <form id="atyafOtpForm" hidden>
+    <label class="auth-field"><span>رمز التحقق المرسل للهاتف</span><input name="token" type="text" inputmode="numeric" autocomplete="one-time-code" minlength="4" maxlength="10" required></label>
+    <button class="auth-primary" typ

@@ -2848,8 +2848,9 @@ html body #topbar.topbar>span{
 <div class="atyaf-cart-layout"><div><div id="atyafCartPageItems" class="atyaf-cart-items"></div><button class="atyaf-clear-cart" type="button" onclick="atyafClearCart()">🗑 إفراغ السلة</button></div>
 <aside class="atyaf-order-summary" id="atyafOrderSummary"><h3>ملخص الطلب</h3>
 <div class="atyaf-summary-line"><span>المجموع الفرعي <span id="atyafSummaryCount"></span></span><strong id="atyafCartSubtotal">0 ر.س</strong></div>
-<div class="atyaf-summary-line"><span>التوصيل</span><span>يحدد حسب الموقع</span></div><div id="atyafCartDiscountLine" class="atyaf-summary-line atyaf-discount-line"><span>الخصم</span><strong id="atyafCartDiscount">0 ر.س</strong></div>
+<div class="atyaf-summary-line"><span>التوصيل</span><span>يحدد حسب الموقع</span></div><div id="atyafCartDiscountLine" class="atyaf-summary-line atyaf-discount-line" hidden><span>الخصم</span><strong id="atyafCartDiscount">0 ر.س</strong></div>
 <div class="atyaf-summary-line atyaf-summary-total"><span>الإجمالي</span><strong id="atyafCartFinalTotal">0 ر.س</strong></div>
+<p id="atyafCartPriceNotice" role="status" hidden>تعذر تحميل أسعار بعض المنتجات. انتظر تحميل البيانات أو احذف المنتج غير المتاح، ثم أعد المحاولة.</p>
 <div id="atyafCheckoutDetails" hidden>
 <div class="atyaf-coupon-box"><div class="atyaf-coupon-title">كوبون الخصم</div><div class="atyaf-coupon-row"><input id="atyafCartCouponInput" class="atyaf-coupon-input" placeholder="أدخل كود الخصم"><button class="atyaf-coupon-apply" type="button" onclick="atyafApplyCartCoupon()">تطبيق</button></div><div id="atyafCartCouponMsg" class="atyaf-coupon-msg"></div></div>
 <p class="atyaf-delivery-note" id="atyafDeliveryNote">الخطوة التالية: أدخل عنوان التوصيل</p>
@@ -2926,7 +2927,7 @@ html body #topbar.topbar>span{
       return imgs.map(x=>typeof x==='string'?x:(x?.url||x?.src||x?.publicUrl||'')).filter(x=>typeof x==='string'&&/^https?:\/\//i.test(x));
     }
     function mapSupabaseProduct(row,index){
-      const price=Number(row.price??row.sale_price??0);
+      const price=atyafParseCartPrice(row.price)??atyafParseCartPrice(row.sale_price);
       const compare=Number(row.compare_at_price??row.old_price??row.regular_price??0);
       const discount=Number(row.discount??row.discount_percent??0);
       const tags=[];
@@ -2956,6 +2957,7 @@ html body #topbar.topbar>span{
         atyafGeneralSettings=general||{};
         document.dispatchEvent(new Event("atyaf:contact-updated"));
         renderProducts();
+        if(typeof renderAtyafCartPage==='function')renderAtyafCartPage();
         if(document.getElementById('favoritesModal')?.classList.contains('open'))renderFavoritesList();
       }catch(e){console.warn('ATYAAF connection:',e);}
     }
@@ -3270,22 +3272,19 @@ html body #topbar.topbar>span{
     async function addCart(id){
       id=String(id||'').trim();
       if(!id)return;
-      const stockProduct=products.find(p=>String(p.id)===id);
+      const stockProduct=atyafCartProduct(id);
       const stockLimit=stockProduct?.stock;
       const existingQty=Number(state.cart.find(x=>String(x.id)===id)?.qty||0);
       if(stockLimit!=null&&existingQty>=stockLimit){window.atyafRefreshStockCards?.();return false;}
       let item=state.cart.find(x=>String(x.id)===id);
       if(item)item.qty=Math.max(1,Number(item.qty)||1)+1;
       else{
-        const p=(typeof products!=='undefined'&&Array.isArray(products)?products.find(v=>String(v.id)===id):null)||
-          (Array.isArray(window.ATYAAF_LIVE_PRODUCTS)?window.ATYAAF_LIVE_PRODUCTS.find(v=>String(v.id)===id):null)||
-          (Array.isArray(state.products)?state.products.find(v=>String(v.id)===id):null)||
-          (Array.isArray(window.products)?window.products.find(v=>String(v.id)===id):null)||
-          (Array.isArray(window.storeProducts)?window.storeProducts.find(v=>String(v.id)===id):null);
+        const p=atyafCartProduct(id);
         item={id,qty:1};
         if(p){
           item.name=p.name||p.title||'';
-          item.price=Number(p.price)||0;
+          item.price=atyafCatalogPrice(p);
+          item.priceConfirmed=item.price!==null;
           item.image_url=p.image_url||p.image||p.img||'';
         }
         state.cart.push(item);
@@ -3315,7 +3314,47 @@ html body #topbar.topbar>span{
       save();renderCart();
       try{await syncCartItem(x)}catch(e){console.error(e)}
     }
-    function cartTotal(){return state.cart.reduce((sum,x)=>{let p=products.find(p=>String(p.id)===String(x.id));return sum+(p?p.price*x.qty:0)+Number(x.giftWrapPrice||0)},0)}
+    function atyafParseCartPrice(value){
+      if(value==null||typeof value==='boolean'||(typeof value!=='number'&&typeof value!=='string'))return null;
+      let str=String(value).trim().replace(/[٠-٩]/g,c=>String(c.charCodeAt(0)-1632)).replace(/[۰-۹]/g,c=>String(c.charCodeAt(0)-1776)).replace(/٫/g,'.').replace(/٬/g,',').replace(/(?:ر\.?\s*س\.?|SAR|ريال سعودي)/gi,'').replace(/\s/g,'');
+      if(/^\d{1,3}(,\d{3})+(\.\d+)?$/.test(str))str=str.replace(/,/g,'');
+      else if(/^\d+,\d{1,2}$/.test(str))str=str.replace(',','.');
+      if(!/^\d+(\.\d+)?$/.test(str))return null;
+      const n=Number(str);return Number.isFinite(n)&&n>=0?n:null;
+    }
+    function atyafCatalogPrice(p){
+      if(!p)return null;
+      const row=p.raw||p;
+      for(const v of [row.price,row.sale_price,p.price,p.sale_price]){
+        const n=atyafParseCartPrice(v);if(n!==null)return n;
+      }
+      return null;
+    }
+    function atyafCartProduct(id){
+      id=String(id);
+      const pools=[window.ATYAAF_LIVE_PRODUCTS,products,state.products,window.products,window.storeProducts,window.ATYAF_PRODUCTS,window.atyafProducts].filter(Array.isArray);
+      let first=null;
+      for(const pool of pools){
+        const p=pool.find(v=>String(v?.id??v?.product_id)===id);
+        if(p){if(!first)first=p;if(atyafCatalogPrice(p)!==null)return p;}
+      }
+      return first;
+    }
+    function atyafCartUnitPrice(x){
+      const live=atyafCatalogPrice(atyafCartProduct(x.id));
+      if(live!==null)return live;
+      const cached=atyafParseCartPrice(x.price);
+      // Old saved snapshots used zero as a placeholder. Only accept a confirmed zero.
+      if(cached!==null&&(cached>0||x.priceConfirmed===true))return cached;
+      return null;
+    }
+    function atyafCartQuantity(x){return Math.max(1,Math.floor(Number(x.qty)||1))}
+    function atyafCartLineTotal(x){
+      const unit=atyafCartUnitPrice(x);
+      return unit===null?null:Math.round(unit*atyafCartQuantity(x)*100)/100+(atyafParseCartPrice(x.giftWrapPrice)??0);
+    }
+    function atyafCartPricesReady(){return state.cart.every(x=>atyafCartUnitPrice(x)!==null)}
+    function cartTotal(){return Math.round(state.cart.reduce((sum,x)=>sum+(atyafCartLineTotal(x)??0),0)*100)/100}
     let atyafAppliedCoupon=null;
     function couponMoney(n){return money(Math.max(0,Number(n)||0))}
     function couponEligibleSubtotal(coupon){
@@ -3323,10 +3362,10 @@ html body #topbar.topbar>span{
       const sections=Array.isArray(coupon?.applicable_sections)?coupon.applicable_sections.map(x=>String(x).trim().toLowerCase()).filter(Boolean):[];
       if(all||!sections.length)return cartTotal();
       return state.cart.reduce((sum,x)=>{
-        const p=products.find(v=>String(v.id)===String(x.id));if(!p)return sum;
-        const keys=[p.brand,p.category,p.section,p.brand_key,p.category_key].map(v=>String(v||'').trim().toLowerCase()).filter(Boolean);
+        const p=atyafCartProduct(x.id)||x,raw=p.raw||{};
+        const keys=[p.brand,p.category,p.section,p.brand_key,p.category_key,raw.brand,raw.brand_name,raw.category,raw.category_name,raw.section,raw.brand_key,raw.category_key].map(v=>String(v||'').trim().toLowerCase()).filter(Boolean);
         if(!keys.some(k=>sections.includes(k)))return sum;
-        return sum+(Number(p.price)||0)*(Number(x.qty)||1)+Number(x.giftWrapPrice||0);
+        return sum+(atyafCartLineTotal(x)??0);
       },0);
     }
     function calculateCouponDiscount(coupon,subtotal){
@@ -3337,9 +3376,9 @@ html body #topbar.topbar>span{
       const value=Math.max(0,Number(coupon.discount_value??coupon.value??0)||0);
       let d=(type==='fixed'||type==='amount')?value:(eligible*value/100);
       const cap=Number(coupon.max_discount||0);if(cap>0)d=Math.min(d,cap);
-      return Math.min(eligible,Math.max(0,d));
+      return Math.min(eligible,Math.round(Math.max(0,d)*100)/100);
     }
-    function checkoutPayable(){const sub=cartTotal(),d=calculateCouponDiscount(atyafAppliedCoupon,sub);return Math.max(0,sub-d)}
+    function checkoutPayable(){const sub=cartTotal(),d=calculateCouponDiscount(atyafAppliedCoupon,sub);return Math.max(0,Math.round((sub-d)*100)/100)}
     function updateCheckoutTotals(){
       const sub=cartTotal(),d=calculateCouponDiscount(atyafAppliedCoupon,sub),total=Math.max(0,sub-d);
       const a=document.getElementById('checkoutSubtotal'),dr=document.getElementById('checkoutDiscountRow'),dv=document.getElementById('checkoutDiscount'),ft=document.getElementById('checkoutFinalTotal'),ct=document.getElementById('checkoutTotal');
@@ -3366,14 +3405,14 @@ html body #topbar.topbar>span{
     function renderCart(){
   const el=document.getElementById('cartList');
   el.innerHTML=state.cart.length?state.cart.map(x=>{
-    const p=products.find(p=>String(p.id)===String(x.id));
-    if(!p)return '';
+    const p=atyafCartProduct(x.id)||x;
     const pic=p.image?`<img src="${escapeHtml(p.image)}" alt="${escapeHtml(p.name)}" style="width:66px;height:72px;object-fit:contain;background:#fff;border-radius:12px">`:`<div class="mini-art" style="--tone:${p.tone}"></div>`;
-    return `<div class="cart-item">${pic}<div style="flex:1;min-width:0"><h4>${escapeHtml(p.name)}</h4><small>${money(p.price)}</small>${x.gift?`<div style="font-size:11px;color:var(--copper)">🎁 ${escapeHtml(x.giftWrap||'تغليف هدية')} ${x.giftWrapPrice?' + '+money(x.giftWrapPrice):''}</div>`:''}<div class="qty"><button onclick="changeQty('${p.id}',-1)">−</button><b>${x.qty}</b><button onclick="changeQty('${p.id}',1)">+</button></div></div><button onclick="removeCartItem('${p.id}')" aria-label="حذف" style="background:none;color:var(--danger);font-size:20px">×</button></div>`;
+    return `<div class="cart-item">${pic}<div style="flex:1;min-width:0"><h4>${escapeHtml(p.name)}</h4><small>${atyafCartUnitPrice(x)===null?'السعر غير متاح':money(atyafCartUnitPrice(x))}</small>${x.gift?`<div style="font-size:11px;color:var(--copper)">🎁 ${escapeHtml(x.giftWrap||'تغليف هدية')} ${x.giftWrapPrice?' + '+money(x.giftWrapPrice):''}</div>`:''}<div class="qty"><button onclick="changeQty('${p.id}',-1)">−</button><b>${x.qty}</b><button onclick="changeQty('${p.id}',1)">+</button></div></div><button onclick="removeCartItem('${p.id}')" aria-label="حذف" style="background:none;color:var(--danger);font-size:20px">×</button></div>`;
   }).join(''):'<div class="empty">السلة فارغة<br><a href="#products" onclick="closeCart()" class="link">ابدأ التسوق</a></div>';
   document.getElementById('cartTotal').textContent=money(cartTotal());
   const checkoutTotalEl=document.getElementById('checkoutTotal');if(checkoutTotalEl)checkoutTotalEl.textContent=money(cartTotal());
   updateCheckoutTotals();
+  if(document.getElementById('atyafCartPage')?.classList.contains('open')&&typeof renderAtyafCartPage==='function')renderAtyafCartPage();
 }
 async function removeCartItem(id){
   id=String(id);
@@ -3645,7 +3684,7 @@ function openCart(){renderCart();document.getElementById('cartDrawer').classList
   const current=Number(state.cart.find(x=>String(x.id)===id)?.qty||0);
   if(p?.stock!=null&&current>=p.stock){window.atyafRefreshStockCards?.();return;}
   let item=state.cart.find(x=>String(x.id)===id);
-  item?item.qty++:state.cart.push({id,qty:1});
+  if(item)item.qty++;else {const product=atyafCartProduct(id),price=atyafCatalogPrice(product);state.cart.push({id,qty:1,name:product?.name||product?.title||'',price,priceConfirmed:price!==null,image_url:product?.image_url||product?.image||''});}
   save();
   openGift();
 }
@@ -4403,31 +4442,13 @@ window.addEventListener('load',()=>{
 (function(){
  const WA='967774523109';
  const money=n=>(Number(n)||0).toFixed(2).replace(/\.00$/,'')+' ر.س';
- const productOf=id=>{
-  id=String(id);
-  const pools=[
-    window.ATYAAF_LIVE_PRODUCTS,
-    (typeof products!=='undefined'?products:null),
-    state.products,
-    window.products,
-    window.storeProducts,
-    window.ATYAF_PRODUCTS,
-    window.atyafProducts
-  ].filter(Array.isArray);
-  for(const pool of pools){
-    const p=pool.find(v=>String(v?.id??v?.product_id)===id);
-    if(p)return p;
-  }
-  const item=(state.cart||[]).find(v=>String(v.id)===id);
-  if(item&&(item.name||item.title||item.price||item.image||item.image_url))return item;
-  return null;
-};
+ const productOf=id=>atyafCartProduct(id)||(state.cart||[]).find(v=>String(v.id)===String(id))||null;
 const cartProductView=x=>{
   const p=productOf(x.id)||{};
   return {
     id:String(x.id),
     name:p.name||p.title||x.name||x.title||'منتج',
-    price:Number(p.price??x.price??0)||0,
+    price:atyafCartUnitPrice(x),
     image:p.image_url||p.image||p.img||x.image_url||x.image||x.img||''
   };
 };
@@ -4439,23 +4460,26 @@ const cartProductView=x=>{
   (state.cart||[]).forEach(x=>{
     const p=productOf(x.id);
     if(!p)return;
-    const name=p.name||p.title||'', price=Number(p.price)||0, image=p.image||p.image_url||p.img||'';
+    const name=p.name||p.title||'', price=atyafCartUnitPrice(x), image=p.image||p.image_url||p.img||'';
     if(name && (!x.name||x.name==='منتج')){x.name=name;hydrated=true}
-    if(price && !Number(x.price)){x.price=price;hydrated=true}
+    if(price!==null&&(x.price!==price||x.priceConfirmed!==true)){x.price=price;x.priceConfirmed=true;hydrated=true}
     if(image && !(x.image_url||x.image)){x.image_url=image;hydrated=true}
   });
   if(hydrated)save();
-  const count=(state.cart||[]).reduce((a,x)=>a+(Number(x.qty)||0),0);
+  const count=(state.cart||[]).reduce((a,x)=>a+atyafCartQuantity(x),0);
   const ce=document.getElementById('atyafCartPageCount');if(ce)ce.textContent=count+' '+(count===1?'منتج':'منتجات');
   box.innerHTML=!state.cart?.length?'<div class="atyaf-cart-empty-page">السلة فارغة حاليًا.</div>':state.cart.map(x=>{
-   const p=cartProductView(x),img=p.image,q=Math.max(1,Number(x.qty)||1),price=Number(p.price)||0;
-   return `<article class="atyaf-cart-row"><div class="atyaf-cart-img">${img?`<img src="${escapeHtml(img)}" alt="${escapeHtml(p.name)}" loading="lazy">`:''}</div><div class="atyaf-cart-details"><h3>${escapeHtml(p.name)}</h3><div class="atyaf-cart-brand">${escapeHtml((productOf(x.id)||{}).brand||'')}</div><div class="atyaf-cart-price">${money(price)}${Number((productOf(x.id)||{}).old_price||(productOf(x.id)||{}).original_price||0)>price?`<del>${money(Number((productOf(x.id)||{}).old_price||(productOf(x.id)||{}).original_price))}</del>`:''}</div><div class="atyaf-cart-qty"><button type="button" aria-label="نقص الكمية" onclick="atyafCartPageQty('${String(x.id)}',-1)">−</button><b>${q}</b><button type="button" aria-label="زيادة الكمية" onclick="atyafCartPageQty('${String(x.id)}',1)">＋</button></div></div><button class="atyaf-cart-remove" type="button" aria-label="حذف المنتج" onclick="atyafCartPageRemove('${String(x.id)}')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M7 7l1 13h8l1-13M10 11v6M14 11v6"/></svg></button></article>`
+   const p=cartProductView(x),img=p.image,q=atyafCartQuantity(x),price=p.price;
+   return `<article class="atyaf-cart-row"><div class="atyaf-cart-img">${img?`<img src="${escapeHtml(img)}" alt="${escapeHtml(p.name)}" loading="lazy">`:''}</div><div class="atyaf-cart-details"><h3>${escapeHtml(p.name)}</h3><div class="atyaf-cart-brand">${escapeHtml((productOf(x.id)||{}).brand||'')}</div><div class="atyaf-cart-price">${price===null?"السعر غير متاح":money(price)}${Number((productOf(x.id)||{}).old_price||(productOf(x.id)||{}).original_price||0)>price?`<del>${money(Number((productOf(x.id)||{}).old_price||(productOf(x.id)||{}).original_price))}</del>`:''}</div><div class="atyaf-cart-qty"><button type="button" aria-label="نقص الكمية" onclick="atyafCartPageQty('${String(x.id)}',-1)">−</button><b>${q}</b><button type="button" aria-label="زيادة الكمية" onclick="atyafCartPageQty('${String(x.id)}',1)">＋</button></div></div><button class="atyaf-cart-remove" type="button" aria-label="حذف المنتج" onclick="atyafCartPageRemove('${String(x.id)}')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M7 7l1 13h8l1-13M10 11v6M14 11v6"/></svg></button></article>`
   }).join('');
   const sub=typeof cartTotal==='function'?cartTotal():0,fin=typeof checkoutPayable==='function'?checkoutPayable():sub;
   const discount=Math.max(0,sub-fin);
   const a=document.getElementById('atyafCartSubtotal'),b=document.getElementById('atyafCartFinalTotal'),dl=document.getElementById('atyafCartDiscountLine'),dv=document.getElementById('atyafCartDiscount');
-  if(a)a.textContent=money(sub);if(b)b.textContent=money(fin);if(dv)dv.textContent='- '+money(discount);if(dl)dl.classList.toggle('show',discount>0);
-  atyafUpdateCheckoutBar(count,fin);
+  const ready=atyafCartPricesReady(), notice=document.getElementById('atyafCartPriceNotice');
+  if(a)a.textContent=ready?money(sub):'—';if(b)b.textContent=ready?money(fin):'—';if(dv)dv.textContent='- '+money(discount);
+  if(dl){dl.hidden=!(ready&&discount>0);dl.classList.toggle('show',ready&&discount>0)}
+  if(notice)notice.hidden=ready;
+  atyafUpdateCheckoutBar(count,ready?fin:null);
  };
  window.atyafCartPageQty=async function(id,d){const x=state.cart.find(v=>String(v.id)===String(id));if(!x)return;const n=(Number(x.qty)||1)+d;if(n<=0)return atyafCartPageRemove(id);x.qty=n;save();renderCart();renderAtyafCartPage();if(window.atyafDb){try{await syncCartItem(x)}catch(e){console.warn(e)}}};
  window.atyafCartPageRemove=async function(id){const x=state.cart.find(v=>String(v.id)===String(id));state.cart=state.cart.filter(v=>String(v.id)!==String(id));save();renderCart();renderAtyafCartPage();if(window.atyafDb&&x){try{await window.atyafDb.from('cart_items').delete().eq('session_id',cartSessionId()).eq('product_id',String(id))}catch(e){console.warn(e)}}};
@@ -4512,8 +4536,9 @@ const cartProductView=x=>{
  };
  window.atyafSendCartDirectWhatsApp=function(){
   if(!state.cart?.length)return showMessage('السلة فارغة','أضف منتجًا قبل إرسال الطلب.');
+  if(!atyafCartPricesReady()){renderAtyafCartPage();return;}
   const address=String(document.getElementById('atyafWhatsAppAddress')?.value||'').trim();if(!address){document.getElementById('atyafWhatsAppAddress')?.focus();return showMessage('عنوان التوصيل','أدخل المدينة والحي والشارع أولًا.')}
-  const lines=['*طلب جديد — أطياف | ATYAF*','','*المنتجات:*'];state.cart.forEach((x,i)=>{const p=cartProductView(x);const q=Math.max(1,Number(x.qty)||1),pr=Number(p.price)||0;lines.push(`${i+1}. ${p.name} × ${q} — ${money(pr*q)}`);if(x.gift)lines.push('   🎁 تغليف هدية'+(x.giftWrap?' — '+x.giftWrap:''))});
+  const lines=['*طلب جديد — أطياف | ATYAF*','','*المنتجات:*'];state.cart.forEach((x,i)=>{const p=cartProductView(x);const q=atyafCartQuantity(x),pr=p.price;lines.push(`${i+1}. ${p.name} × ${q} — ${money(pr*q)}`);if(x.gift)lines.push('   🎁 تغليف هدية'+(x.giftWrap?' — '+x.giftWrap:'')+' — '+money(atyafParseCartPrice(x.giftWrapPrice)??0))});
   const sub=typeof cartTotal==='function'?cartTotal():0,fin=typeof checkoutPayable==='function'?checkoutPayable():sub;lines.push('',`المجموع الفرعي: ${money(sub)}`);
   if(typeof atyafAppliedCoupon!=='undefined'&&atyafAppliedCoupon){const d=typeof calculateCouponDiscount==='function'?calculateCouponDiscount(atyafAppliedCoupon,sub):0;lines.push(`الكوبون: ${atyafAppliedCoupon.code||''}`,`الخصم: ${money(d)}`)}
   lines.push(`*الإجمالي: ${money(fin)}*`,'',`📍 عنوان التوصيل: ${address}`,'','أرغب في تأكيد هذا الطلب.');
@@ -9446,7 +9471,7 @@ html body #atyafCartPage .atyaf-order-summary{direction:rtl;text-align:right;bor
 #atyafCartPage .atyaf-summary-line{font-size:15px;color:#716c65;align-items:center}
 #atyafCartPage .atyaf-summary-total{color:#302720;font-size:19px;border-color:#e9e2d8}
 #atyafCartPage .atyaf-summary-total strong{color:#a77c29}
-#atyafCartPage #atyafCheckoutDetails[hidden],#atyafCartPage #atyafCheckoutBar[hidden],#atyafCartPage #atyafAddressError[hidden]{display:none!important}
+#atyafCartPage #atyafCartDiscountLine[hidden],#atyafCartPage #atyafCartPriceNotice[hidden],#atyafCartPage #atyafCheckoutDetails[hidden],#atyafCartPage #atyafCheckoutBar[hidden],#atyafCartPage #atyafAddressError[hidden]{display:none!important}
 #atyafCartPage #atyafCheckoutDetails:not([hidden]){display:block;animation:atyafCheckoutReveal .28s ease-out}
 @keyframes atyafCheckoutReveal{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:translateY(0)}}
 #atyafCartPage .atyaf-checkout-label{display:block;font-weight:700;font-size:14px;color:#51483d;margin:12px 0 7px}
@@ -9461,6 +9486,7 @@ html body #atyafCartPage .atyaf-order-summary{direction:rtl;text-align:right;bor
 #atyafCartPage .atyaf-whatsapp-method small{font-size:12px;line-height:1.6;color:#507360}
 #atyafCartPage .atyaf-method-selected{margin-inline-start:auto;width:17px;height:17px;flex:none;border-radius:50%;border:1px solid #238b55;background:#238b55;box-shadow:inset 0 0 0 3px #eef8f1}
 #atyafCartPage .atyaf-checkout-hint{margin-top:12px;padding:11px 12px;font-size:12px;line-height:1.7;color:#716c65;border:1px solid #e9e2d8;border-radius:10px;background:#faf8f4}
+#atyafCartPage #atyafCartPriceNotice{color:#a43a2d;font-size:13px;line-height:1.6;margin:10px 0}
 #atyafCartPage .atyaf-address-error{font-size:13px;color:#a43a2d;margin:5px 0 0}
 #atyafCartPage .atyaf-address-box[aria-invalid=true]{border-color:#a43a2d}
 html body #atyafCartPage button.atyaf-checkout-action{display:flex;align-items:center;justify-content:center;gap:7px;min-height:49px;border:0;border-radius:10px;background:#b48b37;color:white;font:800 15px/1.35 Tajawal,Arial,sans-serif;padding:10px 14px;cursor:pointer;transition:background .22s ease,box-shadow .22s ease;box-shadow:0 3px 9px #ad87352a;text-align:center}
@@ -9502,11 +9528,11 @@ html body.atyaf-cart-page-open #atyafCartPage.atyaf-checkout-has-items{padding-b
   const empty=!(count>0);
   if(empty&&expanded)atyafSetCheckoutStep(false);
   if(ce)ce.textContent=count+' '+(count===1?'منتج':'منتجات');
-  if(te)te.textContent=money(total);
+  if(te)te.textContent=total===null?'—':money(total);
   if(sc)sc.textContent='('+count+')';
   if(bar)bar.hidden=empty;
   if(page)page.classList.toggle('atyaf-checkout-has-items',!empty);
-  buttons().forEach(btn=>btn.disabled=empty);
+  buttons().forEach(btn=>btn.disabled=empty||total===null);
  };
  window.atyafMeasureCheckoutNav=function(){
   const page=$('atyafCartPage'),nav=$('atyafMobileBottomNav'),bar=$('atyafCheckoutBar');
@@ -9516,7 +9542,7 @@ html body.atyaf-cart-page-open #atyafCartPage.atyaf-checkout-has-items{padding-b
   if(bar&&!bar.hidden&&bar.offsetHeight)page.style.setProperty('--atyaf-checkout-bar-height',Math.ceil(bar.offsetHeight)+'px');
  };
  window.atyafCartCheckoutAction=function(){
-  if(!state.cart?.length)return;
+  if(!state.cart?.length||!atyafCartPricesReady())return;
   const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   if(!expanded){
    atyafSetCheckoutStep(true);
